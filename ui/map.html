@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="http://astra-plugin.localhost/bridge/astra-bridge.js"></script>
+<title>Карта проекта — интерактив</title>
+<style>
+  :root { color-scheme: normal; }
+  html, body { background: transparent; margin: 0; height: 100%; }
+  body { color: var(--color-text, #cfd8ef); font: 13px/1.35 var(--font-sans, 'Segoe UI', system-ui, sans-serif); overflow: hidden; }
+  body { background: #05070f; }
+  #space { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  #stage { position: fixed; inset: 0; touch-action: none; user-select: none; z-index: 1; }
+  svg { width: 100%; height: 100%; display: block; cursor: grab; }
+  #stage.dragging svg { cursor: grabbing; }
+  .node { cursor: pointer; }
+  .node rect { fill: var(--color-surface, #0f1626); fill-opacity: .88; stroke-width: 1.4; }
+  .node text { fill: var(--color-text, #e8eeff); pointer-events: none; font-family: inherit; }
+  .node .sub { fill: var(--color-text-muted, #8090b0); font-size: 10.5px; }
+  .edge { fill: none; stroke-width: 1.6; opacity: .75; }
+  .elabel { fill: var(--color-text-muted, #93a4c4); font-size: 10px; font-family: inherit; text-anchor: middle; paint-order: stroke; stroke: #05070f; stroke-width: 4px; stroke-linejoin: round; pointer-events: none; opacity: .95; }
+  #topbar { position: fixed; top: 10px; left: 10px; display: flex; gap: 8px; align-items: center; z-index: 5; flex-wrap: wrap; }
+  #topbar button { background: transparent; color: var(--color-text, #cfd8ef); border: 1px solid var(--color-border, #2a3a5c); border-radius: 8px; padding: 5px 11px; cursor: pointer; font: inherit; font-size: 12.5px; }
+  #topbar button:hover { border-color: var(--color-accent, #38bdf8); }
+  #topbar button:disabled { opacity: .35; cursor: default; }
+  #crumb { color: var(--color-text-muted, #7c8db0); font-size: 12px; padding: 0 4px; }
+  #glow { position: fixed; top: 10px; right: 10px; z-index: 5; display: flex; gap: 8px; align-items: center; background: var(--color-surface, #0d1422); border: 1px solid var(--color-border, #23314e); border-radius: 10px; padding: 6px 11px; font-size: 12px; }
+  #glow input { accent-color: var(--color-accent, #4da8ff); width: 120px; }
+  #panel { position: fixed; right: 10px; bottom: 10px; width: 380px; max-width: 46%; max-height: 78%; background: var(--color-surface, #0c1322); border: 1px solid var(--color-border, #23314e); border-radius: 12px; padding: 14px; z-index: 6; overflow: auto; display: none; }
+  #panel h2 { margin: 0 0 6px; font-size: 15px; color: var(--color-text, #fff); }
+  #panel h3 { margin: 12px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-text-muted, #8b9bb8); }
+  #panel .tag { display: inline-block; font-size: 10px; border: 1px solid; border-radius: 6px; padding: 1px 6px; margin-bottom: 10px; }
+  #panel p { margin: 0 0 8px; color: var(--color-text-muted, #a9b6d0); line-height: 1.45; }
+  #panel ul, #panel ol { margin: 0 0 8px; padding-left: 18px; color: var(--color-text-muted, #a9b6d0); line-height: 1.45; }
+  #panel li { margin-bottom: 3px; }
+  #panel code { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: var(--color-text, #dfe7f7); background: rgba(127,127,127,.14); padding: 0 3px; border-radius: 4px; }
+  #panel .kv { display: grid; grid-template-columns: 110px 1fr; gap: 3px 8px; font-size: 12px; color: var(--color-text-muted, #a9b6d0); margin-bottom: 8px; }
+  #panel .kv b { color: var(--color-text, #dfe7f7); font-weight: 600; }
+  #panel .close { float: right; cursor: pointer; border: 0; background: transparent; font-size: 17px; color: var(--color-text-muted, #888); padding: 0 4px; }
+  #zoom-ctl { position: fixed; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 5; }
+  #zoom-ctl button { width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-size: 16px; line-height: 1; border: 1px solid var(--color-border, #ccc); background: var(--color-surface, rgba(127,127,127,.12)); color: var(--color-text, #222); font-family: inherit; }
+  #hint { position: fixed; left: 10px; bottom: 10px; color: var(--color-text-muted, #4a5875); font-size: 11px; z-index: 5; pointer-events: none; }
+  #loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); color: var(--color-text-muted, #7c8db0); font-size: 13px; z-index: 4; pointer-events: none; }
+.flink { color: inherit; text-decoration: none; border-bottom: 1px dashed rgba(255,184,107,.55); }
+.flink:hover { color: #ffb86b; }
+  @media (max-width: 760px) {
+    #panel { left: 10px; right: 10px; width: auto; max-width: none; max-height: 54%; bottom: 54px; padding: 12px; }
+    #panel .kv { grid-template-columns: 88px 1fr; }
+    #glow { top: auto; bottom: 10px; right: 52px; padding: 5px 9px; }
+    #glow input { width: 78px; }
+    #hint { display: none; }
+    #crumb { display: none; }
+    #topbar { right: 10px; }
+    #topbar button { padding: 5px 9px; font-size: 12px; }
+  }
+  @media (max-width: 420px) {
+    #glow span:first-child { display: none; }
+    #glow input { width: 64px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="space"></canvas>
+<svg id="stage"><defs><filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b7bb0"/></marker></defs><g id="world"><g id="edges"></g><g id="labels"></g><g id="nodes"></g></g></svg>
+<div id="topbar"><button id="back" disabled>← Назад</button><button id="startBtn">С чего начать</button><button id="layersBtn">Слои проекта</button><span id="crumb">Карта проекта</span></div>
+<div id="glow"><span>Свечение</span><input id="glowRange" type="range" min="0" max="12" step="0.5" value="4"><span id="glowVal">4</span></div>
+<div id="zoom-ctl"><button id="z-in" title="Приблизить">+</button><button id="z-out" title="Отдалить">−</button><button id="z-fit" title="Вписать">⤢</button></div>
+<div id="panel"><button class="close" id="pclose">×</button><div id="pbody"></div></div>
+<div id="hint">колесо — зум · тяни мышью · клик по блоку — внутрь · блок можно оттянуть, отпустишь — вернётся на место</div>
+<div id="loading">Загрузка карты…</div>
+<script>
+var NS = 'http://www.w3.org/2000/svg';
+var svg = document.getElementById('stage'), world = document.getElementById('world'),
+    edgesG = document.getElementById('edges'), labelsG = document.getElementById('labels'), nodesG = document.getElementById('nodes');
+var stageBox = document.getElementById('stage');
+var panel = document.getElementById('panel'), pbody = document.getElementById('pbody'),
+    crumb = document.getElementById('crumb'), backBtn = document.getElementById('back');
+var loadingEl = document.getElementById('loading');
+var view = { x: 0, y: 0, k: 1 }, cur = null;
+var META = null;            // layers.json
+var CACHE = {};             // id -> layer data
+var START = null;           // start.json
+var FLOW = null;            // flow.json
+var DRILLS = {};            // drills-flow.json: id узла -> своя схема
+var FILES = {};             // группа -> { путь: схема файла }
+var stack = [];             // история проваливаний
+var MODE = 'flow';          // 'flow' | 'layers'
+var START_ID = '__start__';
+var FILEINDEX = [];      // все пути файлов проекта (data/fileindex.json)
+var TITLE = 'Карта проекта'; // название проекта — из start.json
+var CURFILE = '';        // файл, схему которого смотрим сейчас (для поиска относительных путей)
+var FILE_RE = /(?:[A-Za-z0-9_.\-]+\/)*[A-Za-z0-9_.\-]*\.[A-Za-z][A-Za-z0-9]{0,6}\b/g;
+
+function resolvePath(tok) {
+  tok = String(tok == null ? '' : tok).trim().replace(/^\.?\//, '');
+  if (!tok) return null;
+  if (FILEINDEX.indexOf(tok) >= 0) return tok;
+  var base = tok.split('/').pop();
+  var i, p, hit = null, n = 0;
+  for (i = 0; i < FILEINDEX.length; i++) {
+    p = FILEINDEX[i];
+    if (p === tok || p.slice(-tok.length - 1) === '/' + tok) { n++; hit = p; }
+  }
+  if (n === 1) return hit;
+  hit = null; n = 0;
+  for (i = 0; i < FILEINDEX.length; i++) {
+    if (FILEINDEX[i].split('/').pop() === base) { n++; hit = FILEINDEX[i]; }
+  }
+  if (n === 1) return hit;
+  if (n > 1 && CURFILE) {
+    // несколько файлов с таким именем — берём ближайший по папке к текущему файлу
+    var cd = CURFILE.split('/').slice(0, -1), best = null, bl = -1;
+    for (i = 0; i < FILEINDEX.length; i++) {
+      p = FILEINDEX[i];
+      if (p.split('/').pop() !== base) continue;
+      var pd = p.split('/').slice(0, -1), l = 0;
+      while (l < pd.length && l < cd.length && pd[l] === cd[l]) l++;
+      if (l > bl) { bl = l; best = p; }
+    }
+    return best;
+  }
+  return null;
+}
+// текст -> экранированный HTML, где каждое имя файла (***.**) — ссылка на его схему
+function rich(s) {
+  var h = esc(s);
+  return h.replace(FILE_RE, function (m) {
+    var p = resolvePath(m);
+    if (!p) return m;
+    return '<a href="#" class="flink" data-p="' + esc(p) + '">' + m + '</a>';
+  });
+}
+function cut(s, n) {
+  s = String(s == null ? '' : s);
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+
+function el(tag, attrs, text) {
+  var e = document.createElementNS(NS, tag);
+  for (var k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+  });
+}
+function apply() {
+  world.setAttribute('transform', 'translate(' + view.x + ',' + view.y + ') scale(' + view.k + ')');
+}
+function getJSON(url) {
+  return fetch(url, { cache: 'no-cache' }).then(function (r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
+    return r.json();
+  });
+}
+function fileGroup(p) {
+  var seg = String(p || '').split('/');
+  if (seg.length < 2) return 'all';
+  return seg[0].replace(/[^A-Za-z0-9_.-]+/g, '_') || 'all';
+}
+function openFileScheme(path, layer) {
+  var rp = resolvePath(path);
+  if (rp) path = rp;
+  CURFILE = path;
+  var g = fileGroup(path);
+  function show() {
+    var d = FILES[g] && FILES[g][path];
+    if (!d) { loadingEl.style.display = 'none'; return; }
+    openDrillObj({ title: d.title, color: d.color || '#ffb86b',
+                   nodes: [{ id: 'root', t: d.title, sub: path.length > 40 ? '…' + path.slice(-39) : path,
+                             x: 60, y: 30, what: d.what, how: d.how, files: [{ p: path, d: d.what }] }]
+                     .concat((d.nodes || []).filter(function (n) { return n.id !== 'root'; })),
+                   links: d.links }, layer);
+  }
+  if (FILES[g]) { show(); return; }
+  loadingEl.style.display = 'block';
+  getJSON('data/files-' + g + '.json').catch(function () { return g === 'all' ? null : getJSON('data/files-all.json'); }).then(function (m) {
+    if (!m) throw new Error('no files');
+    FILES[g] = m; loadingEl.style.display = 'none'; show();
+  }).catch(function (e) {
+    loadingEl.style.display = 'none';
+  });
+}
+
+function loadLayer(id) {
+  if (CACHE[id]) return Promise.resolve(CACHE[id]);
+  var meta = META.layers.filter(function (l) { return l.id === id; })[0];
+  return getJSON('data/' + meta.file).then(function (d) { CACHE[id] = d; return d; });
+}
+
+function wrapText(s, maxW, cw) {
+  s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  var max = Math.max(6, Math.floor(maxW / cw));
+  var words = s.split(' '), lines = [], cur = '';
+  for (var i = 0; i < words.length; i++) {
+    var w = words[i];
+    while (w.length > max) {
+      if (cur) { lines.push(cur); cur = ''; }
+      lines.push(w.slice(0, max)); w = w.slice(max);
+    }
+    if (!cur) cur = w;
+    else if ((cur + ' ' + w).length <= max) cur += ' ' + w;
+    else { lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [''];
+}
+
+function build() {
+  edgesG.innerHTML = ''; labelsG.innerHTML = ''; nodesG.innerHTML = '';
+  var items, links, W, heads = [];
+  if (cur) {
+    items = cur.nodes.map(function (n) { return { id: n.id, t: n.t, sub: n.sub || '', x: n.x, y: n.y, src: n }; });
+    links = cur.links || [];
+    W = cur.isDrill ? 260 : 220;
+  } else if (MODE === 'flow' && FLOW) {
+    items = FLOW.nodes.map(function (n) { return { id: n.id, t: n.t, sub: n.sub || '', x: n.x, y: n.y, src: n }; });
+    links = FLOW.links || [];
+    W = 220;
+    heads = FLOW.columns || [];
+  } else {
+    items = META.layers.map(function (g) { return { id: g.id, t: g.title, sub: 'клик → внутрь', x: g.x, y: g.y, color: g.color, src: g }; });
+    items.push({ id: START_ID, t: 'С чего начать', sub: 'объяснение с нуля', x: 720, y: 600, color: '#38bdf8', src: { id: START_ID } });
+    links = META.links || [];
+    W = 236;
+  }
+  var tSize = (cur && cur.isDrill) ? 12.5 : 13.5;
+  var tCw = tSize * 0.56, sCw = 10.5 * 0.56;
+  var pos = {}, lays = {};
+  items.forEach(function (it, i) {
+    if (it.x == null) { it.x = 60 + (i % 2) * 360; it.y = 70 + Math.floor(i / 2) * 180; }
+    var tl = wrapText(it.t, W - 34, tCw);
+    if (tl.length > 3) { tl = tl.slice(0, 3); tl[2] = cut(tl[2], Math.max(4, Math.floor((W - 34) / tCw) - 1)); }
+    var sl = it.sub ? wrapText(it.sub, W - 34, sCw) : [];
+    if (sl.length > 3) { sl = sl.slice(0, 3); sl[2] = cut(sl[2], Math.max(4, Math.floor((W - 34) / sCw) - 1)); }
+    var Hn = 16 + tl.length * (tSize + 3) + (sl.length ? 2 + sl.length * 13.5 : 0) + 14;
+    lays[it.id] = { tl: tl, sl: sl, H: Hn };
+    pos[it.id] = { x: it.x, y: it.y, w: W, h: Hn };
+  });
+
+  // блоки стали выше — потомки съезжают вниз, чтобы ничего не налезало
+  var ch = {};
+  links.forEach(function (l) { (ch[l[0]] = ch[l[0]] || []).push(l[1]); });
+  function shift(id, dy, seen) {
+    if (Math.abs(dy) < 0.5) return;
+    seen = seen || {};
+    if (seen[id]) return; seen[id] = 1;
+    pos[id].y += dy;
+    (ch[id] || []).forEach(function (c) { shift(c, dy, seen); });
+  }
+  var GAPV = 28;
+  for (var pass = 0; pass < 6; pass++) {
+    var moved = 0;
+    var order = items.slice().sort(function (a, b) { return pos[a.id].y - pos[b.id].y; });
+    for (var ia = 0; ia < order.length; ia++) {
+      var A = pos[order[ia].id];
+      for (var ib = 0; ib < order.length; ib++) {
+        var B = pos[order[ib].id];
+        if (A === B || B.y < A.y) continue;
+        var overlapX = (B.x < A.x + A.w + 16) && (A.x < B.x + B.w + 16);
+        if (!overlapX) continue;
+        if (B.y < A.y + A.h + GAPV) { shift(order[ib].id, A.y + A.h + GAPV - B.y); moved++; }
+      }
+    }
+    if (!moved) break;
+  }
+
+  var homes = {};
+  items.forEach(function (it) { homes[it.id] = { x: pos[it.id].x, y: pos[it.id].y }; });
+
+  heads.forEach(function (c) {
+    var g = el('g', {});
+    g.appendChild(el('rect', { x: c.x, y: c.y, width: W, height: 26, rx: 8, fill: c.color, 'fill-opacity': 0.14, stroke: c.color, 'stroke-opacity': 0.5 }));
+    g.appendChild(el('text', { x: c.x + 12, y: c.y + 18, 'font-size': 11.5, 'font-weight': 700, fill: c.color, 'letter-spacing': '.02em' }, c.title));
+    nodesG.appendChild(g);
+  });
+
+  // геометрия ребра: путь + точка для подписи (середина кривой)
+  function edgeGeom(a, b) {
+    if (b.y >= a.y + a.h - 6) {
+      // дерево: из низа родителя в верх потомка
+      var sx = a.x + a.w / 2, sy = a.y + a.h;
+      var tx = b.x + b.w / 2, ty = b.y - 2;
+      var d = Math.max(26, (ty - sy) * 0.5);
+      return {
+        d: 'M' + sx + ',' + sy + ' C' + sx + ',' + (sy + d) + ' ' + tx + ',' + (ty - d) + ' ' + tx + ',' + ty,
+        lx: (sx + 3 * sx + 3 * tx + tx) / 8,
+        ly: (sy + 3 * (sy + d) + 3 * (ty - d) + ty) / 8
+      };
+    }
+    var x1 = a.x + a.w / 2, y1 = a.y + a.h / 2, x2 = b.x + b.w / 2, y2 = b.y + b.h / 2;
+    var mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - Math.abs(y2 - y1) * 0.1 - 20;
+    return {
+      d: 'M' + x1 + ',' + y1 + ' Q' + mx + ',' + my + ' ' + x2 + ',' + y2,
+      lx: (x1 + 2 * mx + x2) / 4,
+      ly: (y1 + 2 * my + y2) / 4
+    };
+  }
+  function edgePath(a, b) { return edgeGeom(a, b).d; }
+  var edgeEls = [];
+  function updateEdges() {
+    for (var i = 0; i < edgeEls.length; i++) {
+      var E = edgeEls[i], A = pos[E.a], B = pos[E.b];
+      if (!A || !B) continue;
+      var g = edgeGeom(A, B);
+      E.p.setAttribute('d', g.d);
+      if (E.lab) { E.lab.setAttribute('x', g.lx); E.lab.setAttribute('y', g.ly); }
+    }
+  }
+  links.forEach(function (l) {
+    var A = pos[l[0]], B = pos[l[1]];
+    if (!A || !B) return;
+    var g0 = edgeGeom(A, B);
+    var attr = { d: g0.d, class: 'edge', stroke: cur ? cur.color : (MODE === 'flow' ? '#3f6ea8' : '#3a5480') };
+    if ((MODE === 'flow' && !cur) || (cur && cur.isDrill)) { attr['marker-end'] = 'url(#arr)'; }
+    var p = el('path', attr);
+    p.dataset.a = l[0]; p.dataset.b = l[1];
+    edgesG.appendChild(p);
+    var lab = null;
+    if (l[2]) {
+      lab = el('text', { x: g0.lx, y: g0.ly, class: 'elabel' }, l[2]);
+      labelsG.appendChild(lab);
+    }
+    edgeEls.push({ p: p, lab: lab, a: l[0], b: l[1] });
+  });
+
+  items.forEach(function (it) {
+    var p = pos[it.id], color = cur ? cur.color : it.color;
+    if (!color) color = (MODE === 'flow' && FLOW) ? FLOW.color : '#4da8ff';
+    var L = lays[it.id];
+    var g = el('g', { class: 'node', transform: 'translate(' + p.x + ',' + p.y + ')' });
+    g.appendChild(el('rect', { width: W, height: p.h, rx: 12, stroke: color }));
+    var yCur = 16;
+    var tt = el('text', { x: 14, y: yCur + tSize, 'font-size': tSize, 'font-weight': 600 });
+    L.tl.forEach(function (line, i) { tt.appendChild(el('tspan', { x: 14, dy: i ? (tSize + 3) : 0 }, line)); });
+    g.appendChild(tt);
+    yCur += L.tl.length * (tSize + 3) + 2;
+    if (L.sl.length) {
+      var st = el('text', { x: 14, y: yCur + 10.5, 'font-size': 10.5, class: 'sub' });
+      L.sl.forEach(function (line, i) { st.appendChild(el('tspan', { x: 14, dy: i ? 13.5 : 0 }, line)); });
+      g.appendChild(st);
+    }
+    g.appendChild(el('circle', { cx: W - 16, cy: 16, r: 4, fill: color }));
+    var home = homes[it.id] || { x: p.x, y: p.y };
+    var anim = 0;
+    g.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      try { g.setPointerCapture(e.pointerId); } catch (x) {}
+      if (anim) { cancelAnimationFrame(anim); anim = 0; }
+      var sx = e.clientX, sy = e.clientY, ox = p.x, oy = p.y, moved = false;
+      // сглаженная скорость перетаскивания (px/ms в экранных координатах)
+      var lx = e.clientX, ly = e.clientY, lt = performance.now(), vx = 0, vy = 0;
+      function mv(ev) {
+        var dx = (ev.clientX - sx) / view.k, dy = (ev.clientY - sy) / view.k;
+        if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+        p.x = ox + dx; p.y = oy + dy;
+        if (it.src) { it.src.x = p.x; it.src.y = p.y; }
+        g.setAttribute('transform', 'translate(' + p.x + ',' + p.y + ')');
+        updateEdges();
+        var now = performance.now(), dt = now - lt;
+        if (dt > 0) {
+          var nvx = (ev.clientX - lx) / view.k / dt, nvy = (ev.clientY - ly) / view.k / dt;
+          vx = vx * 0.7 + nvx * 0.3; vy = vy * 0.7 + nvy * 0.3;
+          lx = ev.clientX; ly = ev.clientY; lt = now;
+        }
+      }
+      // физика: пружина к дому + вязкое трение, отпустил с разгоном - блок
+      // летит дальше, чуть перелетает дом и затухает (Гук: F = -k*x - c*v)
+      function spring() {
+        var K = 180;      // жёсткость пружины, 1/с^2
+        var C = 12;       // затухание, 1/с
+        var x = p.x, y = p.y;
+        var svx = Math.max(-3, Math.min(3, vx * 16)), svy = Math.max(-3, Math.min(3, vy * 16));
+        var last = performance.now();
+        function step(now) {
+          var dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+          last = now;
+          // полунеявный Эйлер, два подшага для устойчивости
+          for (var s = 0; s < 2; s++) {
+            var hd = dt / 2;
+            var ax = -K * (x - home.x) - C * svx;
+            var ay = -K * (y - home.y) - C * svy;
+            svx += ax * hd; svy += ay * hd;
+            x += svx * hd; y += svy * hd;
+          }
+          p.x = x; p.y = y;
+          if (it.src) { it.src.x = x; it.src.y = y; }
+          g.setAttribute('transform', 'translate(' + x + ',' + y + ')');
+          updateEdges();
+          var dist = Math.abs(x - home.x) + Math.abs(y - home.y);
+          var spd = Math.abs(svx) + Math.abs(svy);
+          if (dist < 0.6 && spd < 4) {
+            anim = 0; p.x = home.x; p.y = home.y;
+            if (it.src) { it.src.x = home.x; it.src.y = home.y; }
+            g.setAttribute('transform', 'translate(' + home.x + ',' + home.y + ')');
+            updateEdges();
+            return;
+          }
+          anim = requestAnimationFrame(step);
+        }
+        anim = requestAnimationFrame(step);
+      }
+      function up() {
+        g.removeEventListener('pointermove', mv);
+        g.removeEventListener('pointerup', up);
+        if (!moved) { clickItem(it, cur); return; }
+        spring();
+      }
+      g.addEventListener('pointermove', mv);
+      g.addEventListener('pointerup', up);
+    });
+    nodesG.appendChild(g);
+  });
+}
+
+function flowLayerOf(n) {
+  var col = (FLOW.columns || []).filter(function (c) { return c.x === n.x; })[0];
+  return { title: col ? col.title : 'Поток', color: col ? col.color : FLOW.color };
+}
+function childDrill(n, layer) {
+  if (!n || !n.children || !n.children.length) return null;
+  var nodes = n.children.map(function (c, i) {
+    return { id: c.id, t: c.t, sub: c.sub || '',
+             x: c.x != null ? c.x : 60 + (i % 2) * 320,
+             y: c.y != null ? c.y : 40 + Math.floor(i / 2) * 140,
+             what: c.what || '', how: c.how || [], breaks: c.breaks, checks: c.checks,
+             files: c.files, children: c.children };
+  });
+  return { title: n.t, color: (layer && layer.color) || '#4da8ff', nodes: nodes, links: n.child_links || [] };
+}
+
+function clickItem(it, inGroup) {
+  if (!inGroup) {
+    if (it.id === START_ID) { openStart(); return; }
+    if (MODE === 'flow' && FLOW) {
+      if (DRILLS && DRILLS[it.id]) { openDrill(it.id, flowLayerOf(it.src)); return; }
+      renderPanel(it.src, flowLayerOf(it.src)); return;
+    }
+    openLayer(it.id);
+    return;
+  }
+  if (inGroup.isDrill && it.src && it.src.open) { openFileScheme(it.src.open, inGroup); return; }
+  if (inGroup.isDrill && it.id && it.id.indexOf('__f') === 0 && it.src && it.src.files && it.src.files.length) {
+    openFileScheme(it.src.files[0].p, inGroup); return;
+  }
+  if (inGroup.isLayer && !inGroup.isDrill) {
+    var d = childDrill(it.src, inGroup) || autoDrill(it.src, inGroup);
+    if (d) { openDrillObj(d, inGroup); return; }
+  }
+  if (inGroup.isDrill && it.src && it.src.children && it.src.children.length) {
+    var cd = childDrill(it.src, inGroup);
+    if (cd) { openDrillObj(cd, inGroup); return; }
+  }
+  renderPanel(it.src, inGroup);
+}
+
+// Схема «внутри узла» для слоёв: сам узел, его файлы и соседи по слою.
+function autoDrill(n, layer) {
+  if (!n) return null;
+  var nodes = [], links = [];
+  nodes.push({ id: '__self', t: n.t, sub: n.sub || '', x: 60, y: 40,
+               what: n.what, how: n.how, files: n.files, breaks: n.breaks, checks: n.checks,
+               allow_in: n.allow_in, allow_out: n.allow_out });
+  (n.files || []).forEach(function (f, i) {
+    var fp = f.p || '', base = fp.split('/').pop() || fp;
+    if (base.length > 28) base = base.slice(0, 27) + '…';
+    var fid = '__f' + i;
+    nodes.push({ id: fid, t: base, sub: fp.length > 38 ? '…' + fp.slice(-37) : fp,
+                 x: 60 + (i % 2) * 320, y: 180 + Math.floor(i / 2) * 120,
+                 what: f.d || '', files: [{ p: fp, d: f.d || '' }] });
+    links.push(['__self', fid]);
+  });
+  var seen = {};
+  (layer.links || []).forEach(function (l) {
+    var other = l[0] === n.id ? l[1] : (l[1] === n.id ? l[0] : null);
+    if (!other || seen[other]) return;
+    var m = (layer.nodes || []).filter(function (x) { return x.id === other; })[0];
+    if (!m) return;
+    seen[other] = 1;
+    var nid = '__n' + other;
+    nodes.push({ id: nid, t: m.t, sub: m.sub || '', x: 720, y: 40 + Object.keys(seen).length * 120 - 120,
+                 what: m.what, how: m.how, files: m.files, breaks: m.breaks, checks: m.checks });
+    links.push(['__self', nid]);
+  });
+  if (nodes.length < 2) return null;
+  return { title: n.t, color: layer.color, nodes: nodes, links: links };
+}
+
+function navigate(view, crumbText) {
+  stack.push({ cur: cur, crumb: crumb.textContent });
+  cur = view; panel.style.display = 'none';
+  crumb.textContent = crumbText; backBtn.disabled = false;
+  build(); fit(); requestAnimationFrame(fit);
+}
+function openDrillObj(d, layer) {
+  navigate({ isDrill: true, title: d.title, color: d.color || (layer && layer.color) || '#4da8ff',
+             nodes: d.nodes || [], links: d.links || [] }, TITLE + ' / ' + d.title);
+}
+function openDrill(id, layer) {
+  var d = DRILLS && DRILLS[id];
+  if (!d) { renderPanel(null, layer); return; }
+  openDrillObj(d, layer);
+}
+
+function openLayer(id) {
+  loadingEl.style.display = 'block';
+  loadLayer(id).then(function (d) {
+    loadingEl.style.display = 'none';
+    d.isLayer = true;
+    navigate(d, 'Distro Space / ' + d.title);
+  }).catch(function (e) {
+    loadingEl.textContent = 'Не удалось загрузить слой: ' + e.message;
+  });
+}
+
+function renderPanel(n, layer) {
+  panel.style.display = 'block';
+  var color = layer.color;
+  var h = '<h2>' + rich(n.t) + '</h2><span class="tag" style="color:' + color + ';border-color:' + color + '55">' + esc(layer.title) + '</span>';
+  if (n.kind || n.ns || n.replicas || n.ports) {
+    h += '<div class="kv">';
+    if (n.kind) h += '<b>Вид</b><span>' + esc(n.kind) + '</span>';
+    if (n.ns) h += '<b>Namespace</b><span><code>' + esc(n.ns) + '</code></span>';
+    if (n.replicas != null) h += '<b>Реплики</b><span>' + esc(n.replicas) + '</span>';
+    if (n.ports) h += '<b>Порты</b><span>' + esc(n.ports) + '</span>';
+    h += '</div>';
+  }
+  if (n.what) h += '<h3>Что это вообще такое</h3><p>' + rich(n.what) + '</p>';
+  if (n.how && n.how.length) h += '<h3>Как работает по шагам</h3><ol>' + n.how.map(function (s) { return '<li>' + rich(s) + '</li>'; }).join('') + '</ol>';
+  if (n.files && n.files.length) {
+    h += '<h3>Где в файлах</h3><ul>' + n.files.map(function (f) {
+      var fp = Array.isArray(f) ? f[0] : f.p, fd = Array.isArray(f) ? (f[1] || '') : (f.d || '');
+      return '<li><a href="#" class="flink" data-p="' + esc(fp) + '"><code>' + esc(fp) + '</code></a> — ' + rich(fd) + '</li>';
+    }).join('') + '</ul>';
+  }
+  if (n.allow_in) h += '<h3>Кому можно к нему подключаться</h3><p>' + rich(n.allow_in) + '</p>';
+  if (n.allow_out) h += '<h3>Куда можно подключаться ему</h3><p>' + rich(n.allow_out) + '</p>';
+  if (n.breaks) h += '<h3>Что сломается, если убрать</h3><p>' + rich(n.breaks) + '</p>';
+  if (n.checks) h += '<h3>Что проверять при изменениях</h3><p>' + rich(n.checks) + '</p>';
+  pbody.innerHTML = h;
+  panel.scrollTop = 0;
+}
+
+pbody.addEventListener('click', function (e) {
+  var a = e.target && e.target.closest ? e.target.closest('.flink') : null;
+  if (!a) return;
+  e.preventDefault();
+  var pth = a.getAttribute('data-p');
+  if (pth) openFileScheme(pth, cur || { title: 'файл', color: '#ffb86b' });
+});
+
+function openStart() {
+  if (!START) { loadingEl.style.display = 'block'; getJSON('data/start.json').then(function (d) { START = d; loadingEl.style.display = 'none'; openStart(); }); return; }
+  panel.style.display = 'block';
+  var h = '<h2>' + rich(START.title) + '</h2><p>' + rich(START.intro) + '</p>';
+  START.sections.forEach(function (s) {
+    h += '<h3>' + rich(s.t) + '</h3>';
+    if (s.what) h += '<p>' + rich(s.what) + '</p>';
+    if (s.example) h += '<p><i>Пример из проекта:</i> ' + rich(s.example) + '</p>';
+    if (s.steps) h += '<ol>' + s.steps.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ol>';
+    if (s.terms) h += '<ul>' + s.terms.map(function (t) { return '<li><b>' + rich(t[0]) + '</b> — ' + rich(t[1]) + '</li>'; }).join('') + '</ul>';
+  });
+  pbody.innerHTML = h;
+  panel.scrollTop = 0;
+}
+
+function showRoot() {
+  cur = null; stack = []; panel.style.display = 'none'; backBtn.disabled = true;
+  crumb.textContent = MODE === 'flow' ? TITLE + ' / поток запроса' : TITLE + ' / слои проекта';
+  build(); fit(); requestAnimationFrame(fit);
+}
+backBtn.addEventListener('click', function () {
+  if (stack.length) {
+    var s = stack.pop();
+    cur = s.cur; crumb.textContent = s.crumb; panel.style.display = 'none';
+    backBtn.disabled = false;
+    build(); fit(); requestAnimationFrame(fit);
+    return;
+  }
+  if (cur) { showRoot(); return; }
+  MODE = 'flow'; showRoot();
+});
+document.getElementById('layersBtn').addEventListener('click', function () {
+  MODE = (MODE === 'layers') ? 'flow' : 'layers';
+  cur = null; showRoot();
+});
+document.getElementById('pclose').addEventListener('click', function () { panel.style.display = 'none'; });
+document.getElementById('startBtn').addEventListener('click', openStart);
+
+function fit() {
+  var bbox = world.getBBox();
+  var w = stageBox.clientWidth, h = stageBox.clientHeight;
+  if (!bbox.width || !bbox.height || !w || !h) return;
+  var k = Math.min(w / (bbox.width + 120), h / (bbox.height + 150), 1.2);
+  view.k = k;
+  view.x = (w - bbox.width * k) / 2 - bbox.x * k;
+  view.y = (h - bbox.height * k) / 2 - bbox.y * k + 10;
+  apply();
+}
+
+// pan / zoom
+var panning = false, psx, psy, pvx, pvy;
+stageBox.addEventListener('pointerdown', function (e) {
+  if (e.target.closest('.node')) return;
+  panning = true; psx = e.clientX; psy = e.clientY; pvx = view.x; pvy = view.y;
+  stageBox.classList.add('dragging');
+});
+window.addEventListener('pointermove', function (e) {
+  if (!panning) return;
+  view.x = pvx + (e.clientX - psx); view.y = pvy + (e.clientY - psy); apply();
+});
+window.addEventListener('pointerup', function () { panning = false; stageBox.classList.remove('dragging'); });
+stageBox.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  var r = stageBox.getBoundingClientRect();
+  zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+}, { passive: false });
+
+function clamp(v) { return Math.max(0.15, Math.min(4, v)); }
+function zoomAt(cx, cy, f) {
+  var nk = clamp(view.k * f);
+  if (nk === view.k) return;
+  var k2 = nk / view.k;
+  view.x = cx - (cx - view.x) * k2;
+  view.y = cy - (cy - view.y) * k2;
+  view.k = nk; apply();
+}
+document.getElementById('z-in').addEventListener('click', function () { zoomAt(stageBox.clientWidth / 2, stageBox.clientHeight / 2, 1.25); });
+document.getElementById('z-out').addEventListener('click', function () { zoomAt(stageBox.clientWidth / 2, stageBox.clientHeight / 2, 1 / 1.25); });
+document.getElementById('z-fit').addEventListener('click', fit);
+
+// glow
+var gr = document.getElementById('glowRange'), gv = document.getElementById('glowVal');
+function setGlow(v) {
+  gv.textContent = v;
+  nodesG.style.filter = v > 0 ? 'url(#bloom)' : 'none';
+  var fb = svg.querySelector('#bloom feGaussianBlur');
+  if (fb) fb.setAttribute('stdDeviation', v * 0.6);
+  var blur = v > 0 ? 'blur(' + (v * 0.18) + 'px)' : 'none';
+  edgesG.style.filter = blur;
+  labelsG.style.filter = 'none';
+}
+gr.addEventListener('input', function () { setGlow(+gr.value); });
+
+window.addEventListener('resize', fit);
+
+// ---- космический фон: звёзды, туманности, падающие звёзды ----
+(function spaceBg() {
+  var cv = document.getElementById('space'), ctx = cv.getContext('2d');
+  var w = 0, h = 0, dpr = 1, stars = [], neb = null, shoot = null, raf = 0, t0 = performance.now();
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function makeNebula() {
+    neb = document.createElement('canvas');
+    neb.width = Math.max(1, Math.round(w / 2)); neb.height = Math.max(1, Math.round(h / 2));
+    var c = neb.getContext('2d'); c.scale(0.5, 0.5);
+    var R = Math.max(w, h);
+    var blobs = [
+      [w * 0.18, h * 0.22, R * 0.55, 'rgba(64,92,220,0.30)'],
+      [w * 0.82, h * 0.30, R * 0.50, 'rgba(140,72,220,0.24)'],
+      [w * 0.55, h * 0.88, R * 0.55, 'rgba(24,140,170,0.20)'],
+      [w * 0.05, h * 0.85, R * 0.40, 'rgba(230,90,160,0.12)']
+    ];
+    blobs.forEach(function (b) {
+      var g = c.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
+      g.addColorStop(0, b[3]); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+    });
+  }
+  function makeStars() {
+    var n = Math.round(Math.min(320, Math.max(90, w * h / 5200)));
+    stars = [];
+    for (var i = 0; i < n; i++) {
+      var z = Math.random();
+      stars.push({ x: Math.random() * w, y: Math.random() * h, r: 0.4 + z * 1.5, z: z,
+                   ph: Math.random() * 6.28, sp: 0.4 + z * 1.2,
+                   hue: Math.random() < 0.15 ? 'rgba(180,205,255,' : (Math.random() < 0.1 ? 'rgba(255,220,190,' : 'rgba(255,255,255,') });
+    }
+  }
+  function resize() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = window.innerWidth; h = window.innerHeight;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    makeNebula(); makeStars(); if (reduce) draw(performance.now());
+  }
+  function draw(now) {
+    var t = (now - t0) / 1000;
+    var g = ctx.createLinearGradient(0, 0, w * 0.4, h);
+    g.addColorStop(0, '#04060f'); g.addColorStop(0.55, '#070b1c'); g.addColorStop(1, '#0a0618');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    if (neb) {
+      var ox = Math.sin(t * 0.05) * 18, oy = Math.cos(t * 0.04) * 14;
+      ctx.drawImage(neb, ox - 10, oy - 10, w + 20, h + 20);
+    }
+    var px = (view.x * 0.015) % w, py = (view.y * 0.015) % h;
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      s.y += s.sp * 0.06; if (s.y > h + 2) { s.y = -2; s.x = Math.random() * w; }
+      var x = s.x + px * s.z, y = s.y + py * s.z;
+      if (x < -2) x += w; if (x > w + 2) x -= w;
+      if (y < -2) y += h; if (y > h + 2) y -= h;
+      var tw = 0.55 + 0.45 * Math.sin(t * (0.6 + s.z) + s.ph);
+      ctx.fillStyle = s.hue + (0.35 + 0.6 * tw * s.z).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.2832); ctx.fill();
+      if (s.r > 1.5) { ctx.fillStyle = s.hue + (0.07 * tw).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(x, y, s.r * 3, 0, 6.2832); ctx.fill(); }
+    }
+    if (!shoot && Math.random() < 0.004) {
+      shoot = { x: rnd(w * 0.1, w * 0.9), y: rnd(0, h * 0.4), vx: rnd(-260, -180), vy: rnd(120, 190), life: 1 };
+    }
+    if (shoot) {
+      shoot.x += shoot.vx * 0.016; shoot.y += shoot.vy * 0.016; shoot.life -= 0.012;
+      var ex = shoot.x - shoot.vx * 0.12, ey = shoot.y - shoot.vy * 0.12;
+      var lg = ctx.createLinearGradient(shoot.x, shoot.y, ex, ey);
+      lg.addColorStop(0, 'rgba(255,255,255,' + Math.max(0, shoot.life).toFixed(3) + ')');
+      lg.addColorStop(1, 'rgba(160,200,255,0)');
+      ctx.strokeStyle = lg; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(ex, ey); ctx.stroke();
+      if (shoot.life <= 0 || shoot.y > h + 20 || shoot.x < -20) shoot = null;
+    }
+  }
+  function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!raf && !reduce) raf = requestAnimationFrame(loop);
+  });
+  resize();
+  if (!reduce) raf = requestAnimationFrame(loop);
+})();
+
+(function boot() {
+  getJSON('data/start.json').then(function (s) { if (s && s.title) { TITLE = s.title; crumb.textContent = TITLE; } }).catch(function () {});
+  getJSON('data/fileindex.json').then(function (idx) { FILEINDEX = idx || []; }).catch(function () {}).then(function () {
+    return getJSON('data/layers.json');
+  }).then(function (d) {
+    META = d;
+    return getJSON('data/flow.json').catch(function () { return null; });
+  }).then(function (f) {
+    FLOW = f;
+    return getJSON('data/drills-flow.json').catch(function () { return null; });
+  }).then(function (dr) {
+    DRILLS = dr || {};
+    MODE = FLOW ? 'flow' : 'layers';
+    loadingEl.style.display = 'none';
+    showRoot();
+    // тихая предзагрузка слоёв, чтобы клик открывал без задержки
+    var ids = META.layers.map(function (l) { return l.id; });
+    var i = 0;
+    (function next() {
+      if (i >= ids.length) return;
+      loadLayer(ids[i++]).catch(function () {}).then(function () { setTimeout(next, 120); });
+    })();
+  }).catch(function (e) {
+    loadingEl.textContent = 'Не удалось загрузить карту: ' + e.message;
+  });
+  (async function () {
+    try {
+      var saved = await astra.getData('glow');
+      if (saved != null && saved !== '') { gr.value = saved; }
+    } catch (e) {}
+    setGlow(+gr.value || 0);
+    gr.addEventListener('change', function () { try { astra.setData('glow', String(gr.value)); } catch (e) {} });
+    if (window.astra && astra.onThemeChange) astra.onThemeChange(function () {});
+  })();
+})();
+</script>
+</body>
+</html>

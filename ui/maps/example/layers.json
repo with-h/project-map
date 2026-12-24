@@ -1,0 +1,24 @@
+{
+ "version": 2,
+ "layers": [
+  {
+   "id": "front",
+   "title": "Интерфейс",
+   "color": "#4da8ff",
+   "x": 80,
+   "y": 60,
+   "desc": "Что видит пользователь",
+   "file": "nodes-front.json"
+  },
+  {
+   "id": "back",
+   "title": "Сервер",
+   "color": "#f59e0b",
+   "x": 420,
+   "y": 60,
+   "desc": "Что за ним стоит",
+   "file": "nodes-back.json"
+  }
+ ],
+ "links": []
+}

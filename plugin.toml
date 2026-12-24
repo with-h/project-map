@@ -1,0 +1,18 @@
+[plugin]
+id = "project-map"
+name = "Карта проекта"
+version = "0.5.0"
+description = "Interactive map of any project: layers, nodes, links and nested levels. Astra builds the map as compact JSON and the canvas draws it."
+author = "with-h"
+license = "MIT"
+
+[entry]
+command = "python"
+args = ["-u", "main.py"]
+runtimes = ["python"]
+
+[capabilities]
+ui_contributions = true
+tools = true
+
+[permissions]
