@@ -1,8 +1,8 @@
 [plugin]
 id = "project-map"
 name = "Карта проекта"
-version = "0.5.0"
-description = "Interactive map of any project: layers, nodes, links and nested levels. Astra builds the map as compact JSON and the canvas draws it."
+version = "0.9.0"
+description = "Interactive map of any project: layers, nodes, links and nested levels. Compact semantic JSON, local source connector, multi-canvas workspace and AI-ready context exports."
 author = "with-h"
 license = "MIT"
 
@@ -16,3 +16,4 @@ ui_contributions = true
 tools = true
 
 [permissions]
+send_chat_message = { reason = "Отправка задачи про блок из карточки и ИИ-панели Project Map в чат Астры по явному нажатию пользователя." }

@@ -104,3 +104,10 @@ __pycache__/
 # Project map plugin: local environment
 .venv/
 .astra-venv.json
+
+# Local workspace preferences and revision history
+.pm-workspace.json
+/backups/
+
+# Local welcome state
+.pm-welcome-seen

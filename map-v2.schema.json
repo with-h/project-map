@@ -1,0 +1,608 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "intro": {
+      "type": "string"
+    },
+    "layers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/layer"
+      },
+      "minItems": 1
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/node"
+          },
+          {
+            "required": [
+              "layer"
+            ]
+          }
+        ]
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "layer_links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "flow": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/node"
+              }
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/link"
+              }
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": -10000000,
+                    "maximum": 10000000
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": -10000000,
+                    "maximum": 10000000
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "title",
+                  "x"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "start": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "intro": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "canvas_links": {
+      "$ref": "#/$defs/canvasLinks"
+    },
+    "relation_types": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^custom_[a-z0-9_]{1,48}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "dark": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "light": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "dash": {
+            "type": "string",
+            "pattern": "^(none|[1-9][0-9]?( [1-9][0-9]?){0,7})$"
+          }
+        },
+        "required": [
+          "label",
+          "dark",
+          "light"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "title",
+    "layers",
+    "nodes"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://project-map.local/schema/map-v2.schema.json",
+  "title": "Project Map v2 compact format",
+  "$defs": {
+    "layerId": {
+      "type": "string",
+      "pattern": "^(?!__start__$)[A-Za-z0-9_-]{1,128}$"
+    },
+    "node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(?!__)[A-Za-z0-9_][A-Za-z0-9_.:-]{0,255}$"
+        },
+        "layer": {
+          "$ref": "#/$defs/layerId"
+        },
+        "t": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "how": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "minItems": 1
+        },
+        "sub": {
+          "type": "string"
+        },
+        "breaks": {
+          "type": "string"
+        },
+        "checks": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "ns": {
+          "type": "string"
+        },
+        "ports": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            }
+          ]
+        },
+        "replicas": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "allow_in": {
+          "type": "string"
+        },
+        "allow_out": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "child_links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/detail"
+          }
+        },
+        "status": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number",
+          "minimum": -10000000,
+          "maximum": 10000000
+        },
+        "y": {
+          "type": "number",
+          "minimum": -10000000,
+          "maximum": 10000000
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "canvas_links": {
+          "$ref": "#/$defs/canvasLinks"
+        }
+      },
+      "required": [
+        "id",
+        "t",
+        "what",
+        "how"
+      ],
+      "additionalProperties": false
+    },
+    "layer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/layerId"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "desc": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/detail"
+          }
+        },
+        "status": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number",
+          "minimum": -10000000,
+          "maximum": 10000000
+        },
+        "y": {
+          "type": "number",
+          "minimum": -10000000,
+          "maximum": 10000000
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "network",
+                "data",
+                "configuration",
+                "secret",
+                "storage",
+                "deployment",
+                "monitoring",
+                "security",
+                "dependency",
+                "sequence",
+                "feedback",
+                "unknown"
+              ]
+            },
+            {
+              "type": "string",
+              "pattern": "^custom_[a-z0-9_]{1,48}$"
+            }
+          ]
+        },
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "protocol": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "payload": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "protection": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "both"
+          ]
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/detail"
+          }
+        },
+        "status": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "what"
+      ],
+      "additionalProperties": false
+    },
+    "link": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/context"
+        }
+      ],
+      "items": false
+    },
+    "detail": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "t",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "properties": {
+        "p": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "d": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "p"
+      ],
+      "additionalProperties": false
+    },
+    "section": {
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "what": {
+          "type": "string"
+        },
+        "example": {
+          "type": "string"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            ],
+            "items": false
+          }
+        },
+        "scenario_id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "t"
+      ],
+      "additionalProperties": false
+    },
+    "canvasLinks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "canvas": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "node": {
+            "type": "string",
+            "pattern": "^(?!__)[A-Za-z0-9_][A-Za-z0-9_.:-]{0,255}$"
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 4096,
+            "pattern": "^(?:nodes|flow)(?:/[A-Za-z0-9_][A-Za-z0-9_.:-]{0,255})*$"
+          }
+        },
+        "required": [
+          "canvas",
+          "label"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "scope": [
+            "node"
+          ]
+        }
+      }
+    }
+  }
+}

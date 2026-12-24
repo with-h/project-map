@@ -1,0 +1,39 @@
+/* AI: MONOCHROME_THEMES — a complete neutral chrome; semantic color is opt-in. */
+body[data-skin=dark]{--color-text:#f2f2f2;--color-text-muted:#c3c3c3;--color-surface:#181818;--color-border:#555;--color-accent:#f5f5f5;--pm-bg:#090909;--pm-panel:#151515;--pm-control:#252525;--pm-label:#090909;--pm-shadow:#0008;color-scheme:dark;}
+body[data-skin=light]{--color-text:#141414;--color-text-muted:#484848;--color-surface:#fff;--color-border:#a4a4a4;--color-accent:#151515;--pm-bg:#fafafa;--pm-panel:#fff;--pm-control:#efefef;--pm-label:#fafafa;--pm-shadow:#0002;color-scheme:light;}
+body:not([data-skin=winter]) #space,body:not([data-skin=winter]) .snow,body:not([data-skin=winter]) .x-rays,body:not([data-skin=winter]) #glow{display:none!important}
+body:not([data-skin=winter]) #stage *,body:not([data-skin=winter]) .pm-focus{filter:none!important;animation:none!important;transition:none!important}
+body:not([data-skin=winter]) .orbit-guide{stroke:var(--color-border);stroke-opacity:.55}
+body:not([data-skin=winter]) #pm-portal summary{border-color:var(--color-border);box-shadow:none;background:var(--pm-panel)}
+body:not([data-skin=winter]) #topbar button[aria-pressed=true]{background:var(--pm-control);border-color:var(--color-accent);font-weight:700}
+body:not([data-skin=winter]) #panel .detail{background:var(--pm-control);border-color:var(--color-border)}
+body:not([data-skin=winter]) .pm-danger{border-color:var(--color-text)!important;text-decoration:underline;text-underline-offset:2px}
+body:not([data-skin=winter]) .pm-portal-icon circle{stroke:var(--color-text)}
+body:not([data-skin=winter]) .pm-selected .node-card{stroke:var(--color-text)!important}
+body:not([data-skin=winter]):not(.pm-semantic-color) #stage{filter:grayscale(1)}
+body:not([data-skin=winter]):not(.pm-semantic-color) :is(#legend,#pm-minimap,#panel,.pm-workspace,#locationDialog,#pm-side){filter:grayscale(1)}
+body[data-skin=dark]:not(.pm-semantic-color) .node .node-card{stroke:#bdbdbd}body[data-skin=light]:not(.pm-semantic-color) .node .node-card{stroke:#444}
+body:not([data-skin=winter]):not(.pm-semantic-color) .node-tint{fill:var(--color-surface);fill-opacity:1}body:not([data-skin=winter]):not(.pm-semantic-color) .node-stripe{fill:var(--color-text)}
+body:not([data-skin=winter]):not(.pm-semantic-color) .edge{stroke:var(--color-text)}body:not([data-skin=winter]):not(.pm-semantic-color) .edge-arrow{fill:var(--color-text)}
+body:not([data-skin=winter]):not(.pm-semantic-color) .semantic-line path[stroke]{stroke:var(--color-text)}body:not([data-skin=winter]):not(.pm-semantic-color) .semantic-line path[fill]{fill:var(--color-text)}
+body:not([data-skin=winter]) :is(#zoom-ctl button,#pm-side-toggle){box-shadow:none;background:var(--pm-control);color:var(--color-text)}
+body:not([data-skin=winter]) .flink:hover{color:var(--color-text)}
+body:not([data-skin=winter]) :is(.pm-workspace,#locationDialog)::backdrop{background:#0008}
+body:not([data-skin=winter]) .pm-zone{fill:var(--color-border);stroke:var(--color-border)}body:not([data-skin=winter]) .pm-zone-title{fill:var(--color-text)}
+/* AI: RESPONSIVE_CHROME — keep controls in normal flow, allow scrolling rather than overlap. */
+#topbar{right:10px;max-height:34vh;overflow:auto;align-content:flex-start;box-sizing:border-box;gap:6px;max-width:calc(100vw - 20px)}
+body[data-skin=winter] #topbar{right:245px}#topbar #crumb{flex-basis:100%;overflow-wrap:anywhere;white-space:normal;min-width:0}#topbar button,#topbar select{white-space:normal;overflow-wrap:anywhere;min-width:0}#topbar #searchBox{max-width:100%;min-width:80px}
+#pm-side{width:242px;bottom:48vh;max-height:calc(100vh - 20px)}body.pm-sidebar #topbar{left:264px}body.pm-sidebar #legend{max-width:242px}#pm-side #pm-general{grid-template-columns:repeat(2,minmax(0,1fr))}#pm-side #pm-general button{overflow-wrap:anywhere;min-width:0;line-height:1.35}#pm-side nav{min-width:0}.pm-canvas-row a{min-width:0}
+#panel,#legend,#pm-side,.pm-workspace,#locationDialog{box-sizing:border-box;overflow-wrap:anywhere;word-break:normal}#panel .kv{grid-template-columns:minmax(0,110px) minmax(0,1fr)}#panel .kv>*{min-width:0;overflow-wrap:anywhere}#panel{max-height:74vh}#panel pre,.pm-workspace pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}#panel button,.pm-workspace button{white-space:normal;overflow-wrap:anywhere;max-width:100%}#legend #semanticLegend label{min-width:0;overflow-wrap:anywhere}#legend #semanticLegend label span{min-width:0}
+.pm-drag-handle{cursor:grab;touch-action:none;user-select:none;display:block;font:600 11px/1.3 system-ui,sans-serif;color:var(--color-text-muted);background:var(--pm-control);border:1px solid var(--color-border);border-radius:6px;padding:4px 7px;text-align:center;flex:none;box-sizing:border-box;min-width:24px;min-height:20px}.pm-drag-handle:active{cursor:grabbing}.pm-drag-handle:focus-visible{outline:2px solid var(--color-accent)}
+#topbar>.pm-drag-handle{flex:0 0 auto}#zoom-ctl>.pm-drag-handle{padding:3px}#pm-portal>.pm-drag-handle{margin:0 auto 3px;width:max-content}#pm-minimap>.pm-drag-handle{margin-bottom:4px}#panel>.pm-drag-handle{margin-bottom:5px}#legend>.pm-drag-handle{margin-bottom:4px}#pm-side>.pm-drag-handle{flex-shrink:0}#pm-side-toggle{touch-action:none}
+.pm-floating{right:auto!important;bottom:auto!important;transform:none!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box}#pm-portal.pm-floating #pm-portal-list{left:0;transform:none;max-width:min(280px,calc(100vw - 16px))}#pm-portal.pm-floating.pm-portal-below #pm-portal-list{top:100%;bottom:auto}#pm-side.pm-floating{max-height:calc(100vh - 16px);min-height:150px}#topbar.pm-floating{max-width:calc(100vw - 16px)!important}
+@media(max-width:900px){body.pm-sidebar #topbar,body:not(.pm-sidebar) #topbar{left:52px;right:10px}body[data-skin=winter] #topbar{right:10px;top:50px}#pm-side{bottom:10px;max-width:80vw}#panel{width:min(460px,calc(100vw - 20px));max-width:calc(100vw - 20px)}#legend{max-height:32vh}#pm-minimap{bottom:65px}}
+@media(max-width:520px){#topbar{max-height:30vh}#pm-side{width:220px}#pm-minimap{width:118px}#panel .kv{grid-template-columns:1fr}#pm-portal{bottom:20px}}
+/* Default docks must never overlap at ordinary desktop sizes. Floating positions remain user-controlled. */
+#topbar #crumb{order:100;flex-basis:100%}#topbar #clearBtn{order:90;margin-left:auto}#zoom-ctl{flex-direction:row;align-items:center;gap:4px}#zoom-ctl>.pm-drag-handle{max-width:90px}#pm-minimap{bottom:64px}#hint{width:min(42vw,520px);overflow-wrap:anywhere;line-height:1.3;bottom:6px;max-height:30px;overflow:hidden}#legend{bottom:46px}#pm-portal{bottom:12px}.pm-color-toggle{white-space:nowrap;display:flex;align-items:center;gap:3px;min-width:0}
+#pm-portal summary,#legend summary{touch-action:none}#pm-portal summary:active,#legend summary:active{cursor:grabbing}
+@media(max-width:900px){#hint{display:none}#pm-portal{bottom:12px}#pm-minimap{bottom:62px}#zoom-ctl>.pm-drag-handle{font-size:0}#zoom-ctl>.pm-drag-handle::after{content:'⠿';font-size:12px}}
+@media(max-width:520px){#pm-portal:not(.pm-floating){left:10px;transform:none}#pm-portal:not(.pm-floating) #pm-portal-list{left:0;transform:none}#zoom-ctl{bottom:10px}}
+/* Keep the canvas selector discoverable without scrolling through every tool. */
+#pm-side #pm-general{max-height:min(24vh,240px);overflow:auto;align-content:start;flex-shrink:0}#pm-side nav{max-height:130px;overflow:auto;flex-shrink:0}#pm-side h4{flex-shrink:0}

@@ -1,0 +1,14 @@
+{
+ "plugin_root": "C:\\Users\\Sudo2\\AppData\\Roaming\\astra\\astra\\data\\plugin-projects\\project-map",
+ "ui_dir": "C:\\Users\\Sudo2\\AppData\\Roaming\\astra\\astra\\data\\plugin-projects\\project-map\\ui",
+ "active_data": "C:\\Users\\Sudo2\\AppData\\Roaming\\astra\\astra\\data\\plugin-projects\\project-map\\ui\\data",
+ "maps_dir": "C:\\Users\\Sudo2\\AppData\\Roaming\\astra\\astra\\data\\plugin-projects\\project-map\\ui\\maps",
+ "active_name": "distro-space-atlas",
+ "active_saved_dir": "C:\\Users\\Sudo2\\AppData\\Roaming\\astra\\astra\\data\\plugin-projects\\project-map\\ui\\maps\\distro-space-atlas",
+ "active_json": "C:\\Users\\Sudo2\\AppData\\Roaming\\astra\\astra\\data\\plugin-projects\\project-map\\ui\\maps\\distro-space-atlas.json",
+ "maps": [
+  "creative-example",
+  "distro-space-atlas",
+  "example"
+ ]
+}

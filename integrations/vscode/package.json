@@ -1,0 +1,10 @@
+{
+  "name": "project-map-reveal", "displayName": "Project Map: Reveal File", "version": "0.9.0", "publisher": "with-h", "engines": {"vscode": "^1.85.0"}, "main": "./extension.js", "activationEvents": ["onCommand:projectMap.revealFile", "onCommand:projectMap.explainFile", "onCommand:projectMap.showDependencies", "onCommand:projectMap.exportContext", "onCommand:projectMap.compareBranch"],
+  "contributes": {"commands": [
+    {"command":"projectMap.revealFile","title":"Project Map: Reveal Current File"},
+    {"command":"projectMap.explainFile","title":"Project Map: Explain Current Component"},
+    {"command":"projectMap.showDependencies","title":"Project Map: Show Dependencies"},
+    {"command":"projectMap.exportContext","title":"Project Map: Export AI Context"},
+    {"command":"projectMap.compareBranch","title":"Project Map: Compare Current Branch"}
+  ],"configuration":{"title":"Project Map","properties":{"projectMap.port":{"type":"number","default":8000,"description":"Standalone loopback port."},"projectMap.sourceRoot":{"type":"string","default":"","description":"Optional explicit attached source root; defaults to the current workspace folder."}}}}
+}
