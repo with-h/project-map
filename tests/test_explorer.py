@@ -25,7 +25,7 @@ class ExplorerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp);f=p/'example.json';f.write_text(json.dumps(sample()))
             def call(method,params):return dispatch({'jsonrpc':'2.0','id':1,'method':method,'params':params},[p])['result']
-            self.assertEqual(call('initialize',{'protocolVersion':'2025-06-18'})['serverInfo']['version'],'0.9.0')
+            self.assertEqual(call('initialize',{'protocolVersion':'2025-06-18'})['serverInfo']['version'],'0.9.1')
             self.assertEqual(len(call('tools/list',{})['tools']),6)
             def tool(name,arguments):return call('tools/call',{'name':name,'arguments':arguments})
             r=tool('get_node_context',{'canvas':'example','node':'child','scope':'nodes/root'});self.assertFalse(r['isError']);self.assertEqual(json.loads(r['content'][0]['text'])['node']['id'],'child')
