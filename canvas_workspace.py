@@ -164,7 +164,7 @@ class CanvasWorkspace:
 
     def history_root(self,name):
         path=Path(self.identity(name))
-        key=name if path.parent==self.builtin else name+'-'+hashlib.sha256(str(path).encode()).hexdigest()[:16]
+        key=name if path.parent==self.builtin.resolve() else name+'-'+hashlib.sha256(str(path).encode()).hexdigest()[:16]
         return self.root/'backups'/key
 
     def settings(self, name):
