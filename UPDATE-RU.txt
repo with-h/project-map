@@ -1,6 +1,6 @@
-Project Map 0.9.0 — Workspace & Explorer / UI polish
+Project Map 0.9.3 — Workspace & Explorer / UI polish
 
-Номер версии не изменён. Закройте Astra и standalone, сделайте резервную копию установки. Распакуйте Update поверх существующего project-map-main с заменой файлов. Update не содержит карты, резервные копии или локальные настройки.
+Версия обновлена до 0.9.3. Закройте Astra и standalone, сделайте резервную копию установки. Распакуйте Update поверх существующего project-map-main с заменой файлов. Update не содержит карты, резервные копии или локальные настройки.
 
 В Astra: откройте страницу «Карта проекта». Новый UI backend использует @ui_call и общий проверяемый обработчик. Отдельный запуск standalone не требуется при работающем мосте. Реальный Astra не проверен, имитация моста проверена.
 Без Astra: py -3 standalone.py (Windows) / python3 standalone.py (Linux/macOS), http://127.0.0.1:8000/map.html.

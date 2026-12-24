@@ -1,5 +1,5 @@
 {
-  "name": "project-map-reveal", "displayName": "Project Map: Reveal File", "version": "0.9.2", "publisher": "with-h", "engines": {"vscode": "^1.85.0"}, "main": "./extension.js", "activationEvents": ["onCommand:projectMap.revealFile", "onCommand:projectMap.explainFile", "onCommand:projectMap.showDependencies", "onCommand:projectMap.exportContext", "onCommand:projectMap.compareBranch"],
+  "name": "project-map-reveal", "displayName": "Project Map: Reveal File", "version": "0.9.3", "publisher": "with-h", "engines": {"vscode": "^1.85.0"}, "main": "./extension.js", "activationEvents": ["onCommand:projectMap.revealFile", "onCommand:projectMap.explainFile", "onCommand:projectMap.showDependencies", "onCommand:projectMap.exportContext", "onCommand:projectMap.compareBranch"],
   "contributes": {"commands": [
     {"command":"projectMap.revealFile","title":"Project Map: Reveal Current File"},
     {"command":"projectMap.explainFile","title":"Project Map: Explain Current Component"},

@@ -1,7 +1,7 @@
 [plugin]
 id = "project-map"
 name = "Карта проекта"
-version = "0.9.2"
+version = "0.9.3"
 description = "Interactive map of any project: layers, nodes, links and nested levels. Compact semantic JSON, local source connector, multi-canvas workspace and AI-ready context exports."
 author = "with-h"
 license = "MIT"

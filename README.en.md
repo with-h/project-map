@@ -2,7 +2,7 @@
 
 English | [Русский](README.md)
 
-**0.9.0 · Multi-canvas Workspace · MIT · Python + HTML/CSS/JS**
+**0.9.3 · Multi-canvas Workspace · MIT · Python + HTML/CSS/JS**
 
 > **Use Project Map for your own projects!** A universal visual context workspace for source code, infrastructure, networks, games, research, business processes, learning materials and personal knowledge. There is no dependency on Distro-space or DevOps. Create your own canvases, connect them with portals, attach source files and export selected context to AI agents.
 
