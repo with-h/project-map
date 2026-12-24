@@ -2,11 +2,15 @@
 
 English | [Русский](README.md)
 
-**0.9.3 · Multi-canvas Workspace · MIT · Python + HTML/CSS/JS**
+**0.9.4 · Multi-canvas Workspace · MIT · Python + HTML/CSS/JS**
 
 > **Use Project Map for your own projects!** A universal visual context workspace for source code, infrastructure, networks, games, research, business processes, learning materials and personal knowledge. There is no dependency on Distro-space or DevOps. Create your own canvases, connect them with portals, attach source files and export selected context to AI agents.
 
 Project Map began as **with-h's** personal visual map of **Distro-space**. It has grown into a general-purpose workspace for humans and AI agents. Distro Space Atlas is optional example content, not an engine dependency.
+
+## 0.9.4 — CI fixes
+
+Fixes UTF-8 reads, CRLF preview normalization, Windows canonical path comparisons, ZIP root resolution and IDE launcher tests. CI now runs on Linux and Windows with Python 3.10/3.12. macOS is not part of CI; local macOS use is unchanged. Remote CI for 0.9.4 has not been verified.
 
 ## Quick start — in Astra (native plugin)
 
@@ -130,7 +134,7 @@ The form editor supports root-node creation, editing and deletion, new layers, p
 
 Folder selection, writes and the source connector use the shared backend in Astra and standalone. The real Astra client is untested; a simulated bridge was checked. Built-in-catalog saves compile native snapshots; external catalogs are compiled on demand in both modes. Links are installation/catalog-local. Do not run multiple writing processes concurrently. No AI provider or API key is bundled; the adapter setting only gates a trusted registered integration.
 
-CI adds a Windows/Linux/macOS test matrix (Python 3.10/3.12) and JS syntax checks; the existing tagged-release workflow is retained. Remote CI has not yet been run.
+CI runs on Windows and Linux (Python 3.10/3.12) with JS syntax checks. macOS was removed from the CI matrix in 0.9.4; local macOS usage is unchanged but not covered by CI. The tagged-release workflow is unchanged. Remote CI for 0.9.4 has not been verified.
 
 ## 0.8.0 — Source & AI Engineering Edition
 

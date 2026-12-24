@@ -15,7 +15,7 @@ import main
 
 class Maps(unittest.TestCase):
     def example(self, name='example'):
-        return json.loads((main.MAPS / (name+'.json')).read_text())
+        return json.loads((main.MAPS / (name+'.json')).read_text(encoding='utf-8'))
     def test_examples(self):
         for name in ('example','creative-example'):
             data = self.example(name)

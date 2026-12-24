@@ -35,4 +35,4 @@ class Engineering(unittest.TestCase):
                 return real(src,dst)
             with patch('main.os.replace',side_effect=fail):
                 with self.assertRaises(OSError):main._replace_set([(x,a),(y,b)])
-            self.assertEqual(a.read_text(),'old-a');self.assertEqual(b.read_text(),'old-b')
+            self.assertEqual(a.read_text(encoding='utf-8'),'old-a');self.assertEqual(b.read_text(encoding='utf-8'),'old-b')

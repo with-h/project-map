@@ -66,7 +66,7 @@ class CanvasTests(unittest.TestCase):
         self.assertTrue((self.root/'.pm-workspace.json').is_file())
         with self.assertRaises(ValueError):self.w.update('example',{'folder':'../bad','source':''})
         w2=CanvasWorkspace(self.root,self.maps,'example',self.data,self.path);self.addCleanup(w2.close)
-        self.assertEqual(w2.settings('example')['source'],str(src));self.assertEqual(w2.context('other')[0],'other')
+        self.assertEqual(Path(w2.settings('example')['source']).resolve(),src.resolve());self.assertEqual(w2.context('other')[0],'other')
 
     def test_same_id_different_folders(self):
         a=self.root/'folder-a'; b=self.root/'folder-b'; a.mkdir(); b.mkdir(); src=self.root/'src'; src.mkdir(); (src/'x').write_text('x')
@@ -99,7 +99,7 @@ class CanvasTests(unittest.TestCase):
         self.assertEqual(self.w.list(),[])
         name,data,compact=self.w.context();self.assertEqual(name,'__workspace_empty__');self.assertIsNone(compact)
         self.assertEqual(json.loads((data/'overview.json').read_text(encoding='utf-8'))['nodes'],[])
-        self.assertEqual(self.w.settings(name)['folder'],str(self.maps))
+        self.assertEqual(Path(self.w.settings(name)['folder']).resolve(),self.maps.resolve())
         self.w.save({'id':'fresh'},True);self.assertEqual(self.w.context()[0],'fresh')
         self.assertEqual(self.w.restore({'all':True})['restored'],2)
         self.assertEqual(set(x['id'] for x in self.w.list()),{'example','second','fresh'})
@@ -110,7 +110,7 @@ class CanvasTests(unittest.TestCase):
         self.w.update('example',{'folder':str(a),'source':''});self.w.save({'id':'same'},True)
         self.w.archive({'id':'same','revision':read_map(a/'same.json')[1]})
         self.w.update('example',{'folder':str(b),'source':''});self.w.save({'id':'same'},True)
-        self.assertEqual(self.w.context('same')[2],b/'same.json');self.assertEqual(self.w.trash_list(),[])
+        self.assertEqual(self.w.context('same')[2].resolve(),(b/'same.json').resolve());self.assertEqual(self.w.trash_list(),[])
         self.w.update('example',{'folder':str(a),'source':''});self.assertEqual([x['id'] for x in self.w.trash_list()],['same'])
 
     def test_http_routing_and_auth(self):

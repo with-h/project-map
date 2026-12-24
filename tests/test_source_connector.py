@@ -1,5 +1,6 @@
 """AI: TEST_SOURCE_CONNECTOR — safety, provenance, API and branch metadata."""
 import json
+import os
 import re
 import stat
 import subprocess
@@ -12,15 +13,15 @@ from http.server import ThreadingHTTPServer
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from unittest.mock import patch
-from source_connector import SourceConnector, relative_path
+from source_connector import SourceConnector, extract_zip, relative_path
 from engineering import validate
 import standalone
 
 class SourceTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
-        self.root=Path(self.temp.name); self.src=self.root/'src'; self.src.mkdir()
-        (self.src/'Dockerfile').write_text('FROM scratch\n')
+        self.root=Path(self.temp.name).resolve(); self.src=self.root/'src'; self.src.mkdir()
+        (self.src/'Dockerfile').write_text('FROM scratch\n',encoding='utf-8')
         (self.src/'.env').write_text('FAKE_TEST_SECRET=example')
         (self.src/'folder').mkdir(); (self.src/'folder'/'Dockerfile').write_text('FROM scratch\n# nested')
     def connect(self,*sources,**kwargs):
@@ -33,6 +34,12 @@ class SourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):c.preview('0','.env')
         for path in ('../etc/passwd','/etc/passwd','C:/x','a\\b','a//b','a/../b','NUL','a:stream'):
             with self.assertRaises(ValueError):relative_path(path)
+    def test_preview_normalizes_crlf_without_changing_source(self):
+        path=self.src/'Dockerfile';raw=b'FROM scratch\r\n# comment\r\n';path.write_bytes(raw)
+        c=self.connect()
+        self.assertEqual(c.preview('0','Dockerfile')['text'],'FROM scratch\n# comment\n')
+        self.assertEqual(path.read_bytes(),raw)
+        self.assertEqual(c.scan()['changes'],[])
     def test_multiple_roots_and_scan(self):
         b=self.root/'other';b.mkdir();(b/'Dockerfile').write_text('other')
         c=self.connect(self.src,b);self.assertEqual(len(c.lookup('Dockerfile')),2)
@@ -50,7 +57,17 @@ class SourceTests(unittest.TestCase):
         z=self.root/'src.zip'
         with zipfile.ZipFile(z,'w') as f:f.writestr('repo/Dockerfile','FROM scratch');f.writestr('repo/.env','secret')
         c=self.connect(z);self.assertEqual(len(c.lookup('Dockerfile')),1);self.assertEqual(c.lookup('.env'),[])
-        p=c.roots[0]['root'];c.close();self.assertFalse(p.exists())
+        p=c.roots[0]['root'];self.assertEqual(p,p.resolve(strict=True));self.assertEqual(p.name,'repo')
+        self.assertEqual(set(c.files),{('0','Dockerfile')});c.close();self.assertFalse(p.exists())
+    def test_archive_root_resolves_parent_alias(self):
+        target=self.root/'target';target.mkdir();alias=self.root/'alias'
+        try: alias.symlink_to(target,target_is_directory=True)
+        except OSError as exc: self.skipTest('Symlink privilege unavailable: '+str(exc))
+        z=self.root/'alias.zip'
+        with zipfile.ZipFile(z,'w') as f:f.writestr('repo/Dockerfile','FROM scratch')
+        root=extract_zip(z,alias)
+        self.assertEqual(root,(target/'repo').resolve())
+        self.assertTrue((root/'Dockerfile').resolve().is_relative_to(root))
     def test_archive_traversal_and_link(self):
         for name in ('../escape','C:/evil','repo/../evil'):
             z=self.root/'bad.zip'
@@ -63,9 +80,16 @@ class SourceTests(unittest.TestCase):
         c=self.connect()
         with self.assertRaises(ValueError):c.open_ide('0','Dockerfile')
         c.ide='code'
-        with patch('source_connector.shutil.which',return_value='/usr/bin/code'),patch('source_connector.subprocess.Popen') as pop:
+        executable='/usr/bin/code'
+        if os.name=='nt':
+            native=self.root/'Code.exe';native.touch();executable=str(native)
+        with patch('source_connector.shutil.which',return_value=executable),patch('source_connector.subprocess.Popen') as pop:
             c.open_ide('0','Dockerfile',7)
-            self.assertEqual(pop.call_args.args[0],['/usr/bin/code','--goto',str(self.src/'Dockerfile')+':7']);self.assertFalse(pop.call_args.kwargs['shell'])
+            self.assertEqual(pop.call_args.args[0],[executable,'--goto',str((self.src/'Dockerfile').resolve())+':7']);self.assertFalse(pop.call_args.kwargs['shell'])
+        c.ide_executable=str(self.root/'code.cmd')
+        with patch('source_connector.subprocess.Popen') as pop:
+            with self.assertRaises(ValueError):c.open_ide('0','Dockerfile',7)
+            pop.assert_not_called()
     def test_git_branch_metadata(self):
         import shutil
         if not shutil.which('git'):self.skipTest('git unavailable')

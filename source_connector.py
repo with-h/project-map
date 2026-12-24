@@ -68,7 +68,8 @@ def extract_zip(source, target):
             out.parent.mkdir(parents=True,exist_ok=True)
             with z.open(i) as f, out.open('xb') as dst: shutil.copyfileobj(f,dst)
     entries=list(target.iterdir())
-    return entries[0] if len(entries)==1 and entries[0].is_dir() else target
+    # Windows temporary directories can use short (8.3) paths; match safe_file's resolved paths.
+    return (entries[0] if len(entries)==1 and entries[0].is_dir() else target).resolve(strict=True)
 
 
 # AI: SOURCE_INDEX — only exact relative-path matching; duplicate names never guessed.
@@ -171,7 +172,7 @@ class SourceConnector:
         if b'\x00' in raw: raise ValueError('Binary file; preview unavailable')
         try: content=raw[:MAX_PREVIEW].decode('utf-8')
         except UnicodeDecodeError: raise ValueError('Only UTF-8 text preview supported')
-        return {'path':path,'text':content,'truncated':len(raw)>MAX_PREVIEW,'absolute_path':str(f)}
+        return {'path':path,'text':content.replace('\r\n','\n'),'truncated':len(raw)>MAX_PREVIEW,'absolute_path':str(f)}
 
     # AI: IDE_LAUNCH — explicit CLI opt-in and explicit button click; argv only, no shell.
     def open_ide(self,source,path,line=1):

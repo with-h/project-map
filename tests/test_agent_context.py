@@ -9,7 +9,7 @@ from engineering import validate
 
 class AgentContextTests(unittest.TestCase):
     def test_scoped_context(self):
-        data=json.loads((Path(__file__).resolve().parents[1]/'ui/maps/example.json').read_text())
+        data=json.loads((Path(__file__).resolve().parents[1]/'ui/maps/example.json').read_text(encoding='utf-8'))
         result=node_context(data,'ui','nodes')
         self.assertEqual(result['node']['id'],'ui')
         self.assertEqual(result['contract'],'project-map.explain.v1')
