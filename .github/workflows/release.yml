@@ -18,7 +18,7 @@ permissions:
 env:
   PLUGIN_DIR: "."  # where plugin.toml is, from the repository root
   TAG_PREFIX: "v"  # the release tag is this plus the version in plugin.toml
-  ASTRA_PLUGIN_VERSION: "0.6.0"  # the released astra-plugin CLI that builds the bundle
+  ASTRA_PLUGIN_VERSION: "0.6.3"  # the released astra-plugin CLI that builds the bundle
   LINUX_PACKAGES: ""  # extra apt packages for the Linux build, e.g. "libasound2-dev pkg-config"
 
 jobs:
