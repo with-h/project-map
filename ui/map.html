@@ -149,15 +149,16 @@
 <link rel="stylesheet" href="canvases.css">
 <link rel="stylesheet" href="explorer.css">
 <link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="dock.css">
 </head>
-<body data-skin="winter">
+<body data-skin="dark">
 <canvas id="space"></canvas>
 <svg id="stage"><defs><filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="world"><g id="edges"></g><g id="labels"></g><g id="nodes"></g><g id="arrows" pointer-events="none"></g></g></svg>
 <div id="topbar"><button id="back" disabled>← Назад</button><button id="startBtn">С чего начать</button><button id="layersBtn">Слои проекта</button><button id="overviewBtn" title="Все узлы и связи на одной плоскости">Общая карта</button><button id="themeBtn" aria-pressed="false" title="Переключить раскладку карты">◉ Орбиты</button><select id="skinSelect" aria-label="Цветовая тема"><option value="winter">❄ Новогодняя</option><option value="dark">Тёмная</option><option value="light">Светлая</option></select><input id="searchBox" type="search" placeholder="Поиск по карте" aria-label="Поиск по карте"><button id="searchBtn">Найти</button><button id="locationBtn" title="Локальные папки плагина и карт">Расположение</button><button id="clearBtn" aria-pressed="false" title="Скрыть только открытый холст без удаления файлов" disabled>Очистить холст</button><span id="crumb">Карта проекта</span></div>
 <div id="glow"><span>Свечение</span><input id="glowRange" type="range" min="0" max="12" step="0.5" value="4"><span id="glowVal">4</span></div>
 <div id="zoom-ctl"><button id="z-in" title="Приблизить">+</button><button id="z-out" title="Отдалить">−</button><button id="z-fit" title="Вписать">⤢</button></div>
 <div id="panel"><button class="close" id="pclose">×</button><div id="pbody"></div></div>
-<details id="legend" open><summary>Легенда карты</summary><h4>Группа узла (цвет при включённых акцентах)</h4><div id="legendItems"></div><p>Штрих и цветовые акценты = смысл связи. Подпись доступна в карточке стрелки. → Инициатор / направление действия; ответ описан в карточке. ↔ Двусторонняя связь.</p><h4>Потоки и типы связей</h4><select id="edgePreset" aria-label="Вид связей"><option value="all">Все связи</option><option value="topology">Сетевая топология (включая транспорт данных)</option><option value="data">Данные и хранение</option><option value="control">Управление и безопасность</option><option value="custom">Выбор типов вручную</option></select><div id="semanticLegend"></div><label><input id="onlyConnected" type="checkbox"> Только узлы выбранных связей</label><p id="edgeCount"></p><p id="legendProgress"></p><p id="legendState"></p><button id="resetSeen">Сбросить просмотр карты</button></details><div id="hint">колесо — зум · тяни мышью · клик по блоку — внутрь · перетаскивание блока сохраняет позицию · подписи без места скрываются, стрелка остаётся доступной</div>
+<details id="legend"><summary>Легенда карты</summary><h4>Группа узла (цвет при включённых акцентах)</h4><div id="legendItems"></div><p>Штрих и цветовые акценты = смысл связи. Подпись доступна в карточке стрелки. → Инициатор / направление действия; ответ описан в карточке. ↔ Двусторонняя связь.</p><h4>Потоки и типы связей</h4><select id="edgePreset" aria-label="Вид связей"><option value="all">Все связи</option><option value="topology">Сетевая топология (включая транспорт данных)</option><option value="data">Данные и хранение</option><option value="control">Управление и безопасность</option><option value="custom">Выбор типов вручную</option></select><div id="semanticLegend"></div><label><input id="onlyConnected" type="checkbox"> Только узлы выбранных связей</label><p id="edgeCount"></p><p id="legendProgress"></p><p id="legendState"></p><button id="resetSeen">Сбросить просмотр карты</button></details><div id="hint">колесо — зум · тяни мышью · клик по блоку — внутрь · перетаскивание блока сохраняет позицию · подписи без места скрываются, стрелка остаётся доступной</div>
 <div id="loading">Загрузка карты…</div>
 <div id="emptyCanvas" hidden><h2>Чистый холст</h2><p>Карта скрыта, но сохранена. Можно подготовить новый проект через save_map в Astra или вернуть текущий вид.</p><button id="restoreBtn">Вернуть карту</button></div>
 <dialog id="locationDialog" aria-labelledby="locationTitle"><div class="dialog-actions"><h2 id="locationTitle">Расположение плагина</h2><button id="locationClose" aria-label="Закрыть">Закрыть</button></div><p>Локальные пути установки Project Map, а не пути репозитория проекта.</p><div id="locationBody"></div><p id="locationStatus" role="status"></p></dialog>
@@ -194,7 +195,7 @@ var stack = [];             // история проваливаний
 var ORBIT = false;
 var CLEARED = false;
 var arrowsG = document.getElementById('arrows');
-var SKIN = 'winter', MAP_KEY = '', SEEN = new Set(), visibleVisits = [], arrowRefresh = function(){};
+var SKIN = 'dark', MAP_KEY = '', SEEN = new Set(), visibleVisits = [], arrowRefresh = function(){};
 var lightColors = ['#155fc1','#7134b9','#087b42','#087e91','#b45b00','#b52678','#bf243a','#526278','#796900','#2855a2'];
 var darkColors = ['#63a9ff','#ba94ff','#46df8b','#37d5e6','#ffc052','#f58cd1','#ff737a','#b9c9e3','#e5e56b','#8796ff'];
 // Type colors are independent of node group and layout; patterns provide a second cue.
@@ -879,8 +880,10 @@ function fit() {
   var bbox = world.getBBox();
   var w = stageBox.clientWidth, h = stageBox.clientHeight;
   if (!bbox.width || !bbox.height || !w || !h) return;
-  var toolbar=document.getElementById('topbar');var top=toolbar.classList.contains('pm-floating')?20:Math.max(toolbar.getBoundingClientRect().bottom+14,60),bottom=h-40;
-  var legend=document.getElementById('legend'),sidebar=document.getElementById('pm-side'),left=w>1050&&legend.open&&!legend.classList.contains('pm-floating')?legend.getBoundingClientRect().right+10:10,right=w-45; if(w>900&&sidebar&&!sidebar.hidden&&!sidebar.classList.contains('pm-floating'))left=Math.max(left,sidebar.getBoundingClientRect().right+10);
+  var header=document.getElementById('pm-header'), dock=document.getElementById('pm-dock');
+  var top=header&&header.getClientRects().length?header.getBoundingClientRect().bottom+12:20,bottom=h-20;
+  var left=16,right=w-16;
+  if(dock&&!dock.hidden&&dock.getClientRects().length&&w>600)left=dock.getBoundingClientRect().right+12;
   var k=Math.min(Math.max(80,right-left)/(bbox.width+60),Math.max(80,bottom-top)/(bbox.height+50),1.2);
   view.k=k;view.x=left+(right-left-bbox.width*k)/2-bbox.x*k;view.y=top+(bottom-top-bbox.height*k)/2-bbox.y*k;
   apply();
@@ -1067,7 +1070,7 @@ window.addEventListener('resize', fit);
     loadingEl.textContent = 'Не удалось загрузить карту: ' + e.message;
   });
   if(window.innerWidth<900)document.getElementById('legend').open=false;
-  setSkin(stored('pm-skin','winter'));
+  setSkin(stored('pm-skin','dark'));
   (async function () {
     try {
       var saved = window.astra ? await astra.getData('glow') : stored('pm-glow','');

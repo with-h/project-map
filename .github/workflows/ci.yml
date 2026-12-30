@@ -28,3 +28,5 @@ jobs:
       - run: node --check ui/canvases.js
       - run: node --check ui/explorer.js
       - run: node --check integrations/vscode/extension.js
+      - run: node --check ui/layout-ui.js
+      - run: python scripts/stage_release.py build/release-check

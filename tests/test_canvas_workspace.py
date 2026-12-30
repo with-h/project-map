@@ -21,7 +21,7 @@ class CanvasTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name);self.maps=self.root/'ui/maps';self.maps.mkdir(parents=True)
         self.data=self.root/'ui/data';self.data.mkdir()
-        self.sample=json.loads((standalone.MAPS/'example.json').read_text(encoding='utf-8'))
+        self.sample=json.loads((standalone.ROOT/'examples'/'example.json').read_text(encoding='utf-8'))
         self.path=self.maps/'example.json';self.path.write_text(json.dumps(self.sample),encoding='utf-8')
         _compile_and_write(copy.deepcopy(self.sample),self.data)
         (self.maps/'active.txt').write_text('example',encoding='utf-8')

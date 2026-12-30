@@ -99,8 +99,10 @@ jobs:
       - if: steps.cli.outputs.cache-hit != 'true'
         run: cargo install astra-plugin-cli --version "=$ASTRA_PLUGIN_VERSION" --locked
       # Advice only: warnings print here and never stop a release. A manifest error still stops the build below.
-      - run: astra-plugin check . || echo "::warning::astra-plugin check reported problems, see above"
+      - name: Stage engine-only release
+        run: python3 scripts/stage_release.py "$RUNNER_TEMP/project-map-release"
         working-directory: ${{ env.PLUGIN_DIR }}
+      - run: astra-plugin check "$RUNNER_TEMP/project-map-release" || echo "::warning::astra-plugin check reported problems, see above"
       # Dependencies exactly as the lockfile says.
       - if: matrix.language == 'typescript'
         run: bun install --frozen-lockfile
@@ -110,8 +112,11 @@ jobs:
         working-directory: ${{ env.PLUGIN_DIR }}
       # --reproducible: the same tree packs to the same bytes. --no-sign: the attestation below vouches for the file, not a key.
       - run: |
+          repo="$PWD"
+          cd "$RUNNER_TEMP/project-map-release"
           astra-plugin build . --target "${{ matrix.target }}" --reproducible --no-sign
           astra-plugin verify "${{ matrix.artifact }}"
+          cp "${{ matrix.artifact }}" "$repo/"
         working-directory: ${{ env.PLUGIN_DIR }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

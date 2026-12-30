@@ -5,9 +5,24 @@ from http.server import ThreadingHTTPServer
 from urllib.request import urlopen
 from urllib.error import HTTPError
 import standalone as app
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+from map_compiler import _compile_and_write
+from runtime_storage import ensure_workspace
 
 
 class Standalone(unittest.TestCase):
+    def setUp(self):
+        temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
+        root=Path(temp.name);ensure_workspace(root)
+        maps=root/'ui/maps'
+        for p in (app.ROOT/'examples').glob('*.json'):
+            (maps/p.name).write_bytes(p.read_bytes())
+            _compile_and_write(json.loads(p.read_text(encoding='utf-8')),maps/p.stem)
+        # The HTTP server still reads the actual source UI assets.
+        ctx=patch.object(app,'MAPS',maps);ctx.start();self.addCleanup(ctx.stop)
+
     def test_select_does_not_change_active(self):
         active = app.active_name()
         name, data = app.choose_map('creative-example')

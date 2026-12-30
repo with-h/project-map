@@ -97,8 +97,11 @@ class SourceTests(unittest.TestCase):
         git('init','-b','main');git('config','user.email','test@example.invalid');git('config','user.name','Test');git('add','Dockerfile');git('commit','-m','base');git('checkout','-b','feature');(self.src/'Dockerfile').write_text('FROM scratch\n# change');git('add','Dockerfile');git('commit','-m','change')
         c=self.connect(compare_ref='main');info=c.status()['sources'][0]['git'];self.assertEqual(info['branch'],'feature');self.assertEqual(info['branch_files'],['Dockerfile']);self.assertEqual(c.lookup('.git/config'),[])
     def test_token_origin_and_api(self):
-        c=self.connect();name,data=standalone.choose_map('creative-example')
-        with ThreadingHTTPServer(('127.0.0.1',0),standalone.handler_for(name,data,c)) as server:
+        c=self.connect();name='creative-example';data=self.root/'native'
+        from map_compiler import _compile_and_write
+        compact=standalone.ROOT/'examples'/'creative-example.json'
+        _compile_and_write(json.loads(compact.read_text(encoding='utf-8')),data)
+        with ThreadingHTTPServer(('127.0.0.1',0),standalone.handler_for(name,data,c,compact_path=compact)) as server:
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();base=f'http://127.0.0.1:{server.server_port}'
             try:
                 html=urlopen(base+'/map.html').read().decode();token=re.search(r'window.PM_LOCAL_TOKEN="([^"]+)"',html)[1]

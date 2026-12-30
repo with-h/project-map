@@ -1,6 +1,6 @@
 # Project Map — AI agent guide
 
-Project Map is a domain-independent visual context engine, not a Distro Space or DevOps-specific application. Keep project context in compact JSON, separate from the renderer. The bundled atlas is an example, not product logic.
+Project Map is a domain-independent visual context engine, not a Distro Space or DevOps-specific application. Keep project context in compact JSON, separate from the renderer. The author’s atlas is separate user content and must never be shipped in a universal build.
 
 ## Locate the implementation
 
@@ -36,7 +36,7 @@ The returned string is rendered as text, not HTML. No provider, API key, automat
 ## Git branch handoff
 
 1. Work in a user-selected checkout/worktree; use Git outside Project Map to create a branch. No automatic checkout, remote fetch, merge, commit or push.
-2. Start `python standalone.py --map example --source /path/to/checkout --compare-ref main --ide code`.
+2. Start `python standalone.py --map-file examples/example.json --source /path/to/checkout --compare-ref main --ide code`.
 3. Export `agent-branch-context.json` from **AI / Git**; the file records branch, commit, compare ref, changed tracked paths relative to merge base, map architecture and task. Review the export before sharing with an agent. The map can be larger than a model context window; prefer selected nodes.
 4. Agent edits the selected checkout in its IDE/CLI, runs tests, and reports diffs. Rescan in the connector and review stale explanations. Use a pull request or explicit merge after review. Project Map does not perform those actions.
 5. Update compact map in a separate draft, validate it, compare snapshots, and explicitly publish via `save_map` in Astra if desired.
@@ -44,8 +44,8 @@ The returned string is rendered as text, not HTML. No provider, API key, automat
 CLI handoff, without Astra or browser:
 
 ```bash
-python agent_context.py ui/maps/example.json --node ui --task "Explain the node"
-python agent_context.py ui/maps/example.json --source /path/to/checkout --compare-ref main --task "Review feature branch" --output agent-context.json
+python agent_context.py examples/example.json --node ui --task "Explain the node"
+python agent_context.py examples/example.json --source /path/to/checkout --compare-ref main --task "Review feature branch" --output agent-context.json
 ```
 
 For nested or ambiguous IDs, use `--scope nodes`, `--scope flow`, or an exact parent path (e.g. `nodes/root-id`). The output uses exclusive creation; choose a fresh filename.
@@ -63,12 +63,12 @@ For nested or ambiguous IDs, use `--scope nodes`, `--scope flow`, or an exact pa
 
 ```bash
 python -m unittest discover -s tests -v
-python standalone.py --validate ui/maps/example.json
-python standalone.py --validate ui/maps/creative-example.json
+python standalone.py --validate examples/example.json
+python standalone.py --validate examples/creative-example.json
 node --check ui/workspace.js  # optional, requires Node; not needed to run the plugin
 ```
 
-The Astra SDK is optional for standalone tests. Mock SDK tests are not a replacement for installation and UI testing in the real client. Windows/macOS IDE launcher behavior must be tested on those systems. Browser tests should include the real loopback transport on a normal local machine. Use small and synthetic maps for regression tests; preserve atlas fixtures.
+The Astra SDK is optional for standalone tests. Mock SDK tests are not a replacement for installation and UI testing in the real client. Windows/macOS IDE launcher behavior must be tested on those systems. Browser tests should include the real loopback transport on a normal local machine. Use small and synthetic maps for regression tests; use only neutral examples in releases.
 
 ## 0.9 workspace invariants
 
@@ -92,10 +92,16 @@ The Astra SDK is optional for standalone tests. Mock SDK tests are not a replace
 - `integrations/vscode`: development-only reverse links; relative file paths go to loopback search. No source contents or Git writes.
 - Scoped portal target: `{canvas,label,node?,scope?}`. `scope` requires `node`. Use `nodes`, `flow`, or the slash-delimited parent ID path. Verify broken targets through Context Health; never turn a portal into an arbitrary URL or command.
 
-## AI: UI_POLISH / ASTRA_NATIVE_TRANSPORT (0.9.0)
+## AI: UI_POLISH / ASTRA_NATIVE_TRANSPORT
 
 - `ui/themes.css`: monochrome theme variables, effect gating and responsive chrome. Keep winter effects isolated. Semantic colors are an explicit opt-in on monochrome themes.
-- `ui/layout-ui.js`: draggable panel positions, viewport clamping, reset actions. `ui/map.html`: `MEASURED_TEXT`, `COLLISION_LAYOUT`, `EDGE_LABEL_PLACEMENT`; node positions are browser-local overrides, not canonical JSON writes.
+- `ui/layout-ui.js` / `ui/dock.css`: fixed hamburger dock, keyboard toggle, semantic color and node layout reset. Old floating-panel coordinates are left untouched but ignored. `ui/map.html`: `MEASURED_TEXT`, `COLLISION_LAYOUT`, `EDGE_LABEL_PLACEMENT`; node positions are browser-local overrides, not canonical JSON writes.
 - `main.py`: `ASTRA_WORKSPACE_BRIDGE`; `@ui_call workspace_request(route,payload,canvas)` uses the shared allowlisted dispatcher in `standalone.py` (`SHARED_WORKSPACE_DISPATCH`). Never expose arbitrary paths or commands. All reads and writes go through the same validators, source-scoping and revision checks. No HTTP listener is started for Astra.
 - `canvas_workspace.py`: `WELCOME_ONCE` uses an exclusive installation-local marker; never ship `.pm-welcome-seen`, `.pm-workspace.json`, actual source paths or generated location metadata.
 - `tests/test_native_workspace.py`: native dispatch and welcome regressions. Real Astra runtime and native IDE launch still need integration tests.
+
+## Release storage (0.9.6)
+
+- `runtime_storage.py` initializes a blank workspace only when runtime data is absent. Existing maps, markers and configuration must not be overwritten.
+- `scripts/stage_release.py` is the release allowlist; use it for the Astra CLI and Update archives. Never stage runtime `ui/maps/`, `ui/data/`, `ui/plugin-location.json`, configs, backups or the author’s atlas.
+- Keep example compact JSON in `examples/`; examples are not active until explicitly imported.

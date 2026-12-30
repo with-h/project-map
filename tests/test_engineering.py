@@ -4,9 +4,9 @@ from unittest.mock import patch
 from test_map import main
 from engineering import validate,loads
 class Engineering(unittest.TestCase):
-    def sample(self): return main._read(main.MAPS/'example.json')
+    def sample(self): return main._read(main.ROOT/'examples'/'example.json')
     def test_all_bundled_strict(self):
-        for p in main.MAPS.glob('*.json'):
+        for p in (main.ROOT/'examples').glob('*.json'):
             self.assertEqual(validate(main._read(p),True),[],p.name)
     def test_reject_invalid(self):
         mutations=[lambda d:d['nodes'][0].update(x=True),lambda d:d['nodes'][0].update(color='red'),lambda d:d['nodes'][0].update(typo='x'),lambda d:d['links'][0][3].update(type='wrong'),lambda d:d['links'][0][3].update(direction='reverse'),lambda d:d['links'][0][3].update(payload=[]),lambda d:d['nodes'].append(copy.deepcopy(d['nodes'][0])),lambda d:d['links'].append(copy.deepcopy(d['links'][0])),lambda d:d['start']['sections'][0].update(scenario_id='missing'),lambda d:d['nodes'][0].update(files=[{}]),lambda d:d['nodes'][0].update(children='invalid')]

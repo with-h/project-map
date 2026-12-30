@@ -33,6 +33,7 @@ import threading
 import atexit
 from canvas_workspace import CanvasWorkspace
 from standalone import handler_for
+from runtime_storage import ensure_workspace
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "ui" / "data"
@@ -463,5 +464,6 @@ class ProjectMap(Plugin):
 
 
 if __name__ == "__main__":
+    ensure_workspace(ROOT)
     _publish_location()
     ProjectMap().run()

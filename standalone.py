@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit, parse_qs
 from canvas_workspace import CanvasWorkspace, read_map
 from project_tools import analyze, change_preview
+from runtime_storage import ensure_workspace
 
 ROOT = Path(__file__).resolve().parent
 UI = ROOT / 'ui'
@@ -176,7 +177,7 @@ def handler_for(name, data, connector=None, compact_path=None, workspace_manager
                 return self.respond(body.encode(), 'text/html; charset=utf-8')
             if path in ('/workspace.js','/canvases.js','/explorer.js','/layout-ui.js'):
                 return self.respond((UI/path[1:]).read_bytes(), 'text/javascript; charset=utf-8')
-            if path in ('/canvases.css','/explorer.css','/themes.css'): return self.respond((UI/path[1:]).read_bytes(),'text/css; charset=utf-8')
+            if path in ('/canvases.css','/explorer.css','/themes.css','/dock.css'): return self.respond((UI/path[1:]).read_bytes(),'text/css; charset=utf-8')
             if path=='/plugin-location.json' or path.startswith('/data/'):
                 try:
                     with lock:
@@ -243,6 +244,10 @@ def main():
         if errors:
             print('\n'.join(errors[:100])); parser.exit(1, f'{len(errors)} validation errors\n')
         print('OK: map validation passed'); return
+    try:
+        ensure_workspace(ROOT)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
     if args.list:
         print('Active:', active_name())
         for name in saved_maps():

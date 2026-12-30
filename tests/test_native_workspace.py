@@ -12,8 +12,15 @@ from standalone import handler_for, ROOT
 class NativeWorkspace(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory(); self.root=Path(self.temp.name)
-        shutil.copytree(ROOT/'ui'/'maps',self.root/'ui'/'maps')
-        shutil.copytree(ROOT/'ui'/'data',self.root/'ui'/'data')
+        from map_compiler import _compile_and_write
+        from runtime_storage import ensure_workspace
+        ensure_workspace(self.root)
+        maps=self.root/'ui/maps'
+        for p in (ROOT/'examples').glob('*.json'):
+            shutil.copy2(p,maps/p.name)
+            _compile_and_write(json.loads(p.read_text(encoding='utf-8')),maps/p.stem)
+        (maps/'active.txt').write_text('example',encoding='utf-8')
+        _compile_and_write(json.loads((maps/'example.json').read_text(encoding='utf-8')),self.root/'ui/data')
         self.maps=self.root/'ui'/'maps'; self.data=self.root/'ui'/'data'
         self.manager=CanvasWorkspace(self.root,self.maps,'example',self.data,self.maps/'example.json')
         self.dispatch=handler_for('example',self.data,workspace_manager=self.manager).dispatch

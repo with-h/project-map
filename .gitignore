@@ -111,3 +111,10 @@ __pycache__/
 
 # Local welcome state
 .pm-welcome-seen
+
+# Runtime state: never commit or ship user maps or machine-specific paths.
+/ui/data/
+/ui/maps/
+/ui/plugin-location.json
+/ui/.pm-*/
+*.astraplugin
