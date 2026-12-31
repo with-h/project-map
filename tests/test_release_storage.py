@@ -79,7 +79,7 @@ class ReleaseStorage(unittest.TestCase):
             self.assertNotIn('distro-space-atlas.json',path)
             self.assertNotIn('.pm-workspace.json',path)
         self.assertNotIn('ui/plugin-location.json',files)
-        self.assertIn(b'version = "0.9.6"',files['plugin.toml'])
+        self.assertIn(b'version = "0.9.7"',files['plugin.toml'])
         self.assertIn('ui/dock.css',files)
         self.assertIn('runtime_storage.py',files)
         with self.assertRaises(ValueError):stage(dest)

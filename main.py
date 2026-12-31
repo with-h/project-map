@@ -271,7 +271,15 @@ def _workspace_request(route, payload, canvas=None):
 def _close_workspace():
     if _workspace_manager: _workspace_manager.close()
 
-@ui_page("map", "Карта проекта", "map.html")
+TAB_ICON_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+    'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+    '<circle cx="12" cy="12" r="2.2"/>'
+    '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/>'
+    '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/>'
+    '<path d="M10.3 10.6 6.6 7.4M13.7 10.6l3.7-3.2M10.3 13.4l-3.7 3.2M13.7 13.4l3.7 3.2"/></svg>'
+)
+@ui_page("map", "Карта проекта", "map.html", icon_svg=TAB_ICON_SVG)
 class ProjectMap(Plugin):
 
     @ui_call

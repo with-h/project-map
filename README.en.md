@@ -2,7 +2,7 @@
 
 English · [Русский](README.md) · [Changelog](CHANGELOG.md)
 
-**0.9.6 · MIT · Python 3.10+ · Astra / browser**
+**0.9.7 · MIT · Python 3.10+ · Astra / browser**
 
 Project Map is a local visual workspace for any project: software, infrastructure, research, game design, learning and business workflows. Connect nodes, canvases, source files and explanations without adapting your project to someone else's data.
 
@@ -87,7 +87,7 @@ Build using an empty staging directory and Astra CLI 0.6.3, matching CI:
 python scripts/stage_release.py build/release
 cd build/release
 astra-plugin build . --target noarch --reproducible --no-sign
-astra-plugin verify project-map-0.9.6-noarch.astraplugin
+astra-plugin verify project-map-0.9.7-noarch.astraplugin
 ```
 
-The release workflow stages the same allowlisted engine files and checks the `v0.9.6` tag against the manifest. Project Map does not execute attached project code or automatically send sources to external services. Review exports for confidential content. MIT license; author with-h.
+The release workflow stages the same allowlisted engine files and checks the `v0.9.7` tag against the manifest. Project Map does not execute attached project code or automatically send sources to external services. Review exports for confidential content. MIT license; author with-h.

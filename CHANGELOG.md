@@ -2,6 +2,10 @@
 
 [README (RU)](README.md) · [README (EN)](README.en.md)
 
+## 0.9.7
+
+- Real PNG icon (256x256) instead of JPEG data under the .png name; vector tab icon via icon_svg on the map page.
+
 ## 0.9.6
 
 - Fixed, collapsible ☰ workspace menu: navigation, canvases, tools, view, legend, zoom and portals in one scrollable dock. Floating panel coordinates are no longer applied; graph node layouts and other preferences retain their existing keys.
