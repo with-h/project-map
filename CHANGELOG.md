@@ -2,6 +2,10 @@
 
 [README (RU)](README.md) · [README (EN)](README.en.md)
 
+## 0.9.8
+
+- Palette PNG icon at 128x128 under the registry's 8 KiB icon cap, so the catalogue card can show it.
+
 ## 0.9.7
 
 - Real PNG icon (256x256) instead of JPEG data under the .png name; vector tab icon via icon_svg on the map page.
